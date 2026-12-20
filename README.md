@@ -4,7 +4,7 @@ Repositório público e open source do Enquadra+, aplicativo Android para consul
 
 ## Estado
 
-O código-fonte público está preparado como candidato **v0.2.0-alpha.15** (`versionCode = 16`), mantendo histórico Git público limpo e o fluxo de segurança/release próprio deste repositório. A última release oficial assinada é **v0.2.0-alpha.14** (`versionCode = 15`). A alpha.15 aprimora a verificação manual de atualização para mitigar respostas antigas de cache; as melhorias da alpha.14 permanecem incorporadas. O manifesto `app-update.json` continuará apontando para a alpha.14 até uma nova versão ser assinada e publicada.
+O repositório está preparado para a versão **v0.3.0-beta.1** (`versionCode = 17`), mantendo histórico Git público limpo e o fluxo de segurança/release próprio deste repositório. O manifesto `app-update.json` só é atualizado após a publicação oficial e verificação do `Enquadra.apk` assinado.
 
 O projeto usa fontes públicas e oficiais, como CTB, MBFT, Resoluções CONTRAN, atos da Senatran e demais normas aplicáveis. O Enquadra+ é independente e não incorpora análises jurídicas, comentários, resumos de jurisprudência ou outros conteúdos autorais de produtos de terceiros.
 
@@ -20,10 +20,10 @@ O processo da primeira importação pública está registrado em [docs/OPEN_SOUR
 
 O código-fonte pode ser compilado por qualquer pessoa. Isso não transforma uma build de terceiros em build oficial do Enquadra+.
 
-A identidade criptográfica oficial do aplicativo é verificada pelo certificado de assinatura. Fingerprint SHA-256 oficial:
+A identidade criptográfica oficial do aplicativo a partir da **v0.3.0-beta.1** é verificada pelo certificado de assinatura. Fingerprint SHA-256 oficial:
 
 ```text
-36:37:7E:0A:E2:63:B8:ED:79:B2:A9:1F:C4:A4:82:69:34:BC:5B:9D:FB:D4:4E:B7:B9:3D:6F:01:7A:2B:F0:53
+50:D7:B4:DD:CA:B4:B9:37:62:C1:1A:3E:BB:1C:EF:44:4B:45:F3:EE:8F:F4:79:B7:3F:07:F2:51:15:C9:E1:18
 ```
 
 A chave privada de assinatura e sua senha não fazem parte deste repositório e não devem ser enviadas em issues, pull requests, workflows ou commits.

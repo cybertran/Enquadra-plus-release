@@ -4,11 +4,10 @@
 
 O GitHub Actions pode compilar e validar o aplicativo, mas **não recebe a chave privada oficial de assinatura**. O candidato gerado no CI é deliberadamente não assinado. A assinatura final é feita em ambiente local confiável.
 
-Certificado oficial esperado:
+Certificado oficial esperado (a partir da `v0.3.0-beta.1`):
 
 ```text
-SHA-256: 36:37:7E:0A:E2:63:B8:ED:79:B2:A9:1F:C4:A4:82:69:34:BC:5B:9D:FB:D4:4E:B7:B9:3D:6F:01:7A:2B:F0:53
-Alias: app-release
+SHA-256: 50:D7:B4:DD:CA:B4:B9:37:62:C1:1A:3E:BB:1C:EF:44:4B:45:F3:EE:8F:F4:79:B7:3F:07:F2:51:15:C9:E1:18
 ```
 
 ## 1. Gerar o candidato
@@ -35,7 +34,6 @@ zipalign -p -f 4 \
 
 apksigner sign \
   --ks /caminho/seguro/enquadra-release.jks \
-  --ks-key-alias app-release \
   --out Enquadra.apk \
   Enquadra-aligned.apk
 ```
@@ -89,7 +87,7 @@ O manifesto pode ficar atrás da versão do código-fonte enquanto uma candidata
 
 A alteração do manifesto deve ser revisável e passar pelo CI antes de entrar em `main`. Assim, usuários antigos só recebem o aviso depois que o APK oficial realmente existe.
 
+## Histórico de assinatura
 
-## Migração de assinatura na v0.2.0-alpha.10
-
-A v0.2.0-alpha.10 inicia uma nova cadeia de assinatura após a perda da chave privada usada na v0.2.0-alpha.9. Por isso, usuários da alpha.9 precisam desinstalar essa versão e instalar a alpha.10 manualmente uma única vez. A partir da alpha.10, todas as versões oficiais devem preservar o novo certificado acima.
+- **v0.3.0-beta.1 (`versionCode = 17`) em diante:** retoma oficialmente a chave de assinatura original (`50:D7:B4:DD:...`), após descontinuação da chave intermediária usada entre `v0.2.0-alpha.10` e `v0.2.0-alpha.14` (`36:37:7E:0A:...`). Usuários da `v0.2.0-alpha.10` a `v0.2.0-alpha.14` devem desinstalar a versão anterior uma única vez antes de instalar a `v0.3.0-beta.1`.
+- **v0.2.0-alpha.10 a v0.2.0-alpha.14:** assinado com o certificado intermediário `36:37:7E:0A:...`.
