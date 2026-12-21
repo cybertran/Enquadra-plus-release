@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Política de Privacidade do aplicativo Android Enquadra+." />
+  <meta name="theme-color" content="#13263E" />
+  <title>Política de Privacidade — Enquadra+</title>
+  <style>
+    :root {
+      --bg: #0c1a2c;
+      --surface: #162b46;
+      --surface-border: rgba(248, 250, 252, 0.12);
+      --text: #f8fafc;
+      --muted: #b6c5d8;
+      --gold: #d4af37;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(180deg, #13263e 0%, #0c1a2c 100%);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+    }
+
+    a { color: var(--gold); }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 28px 20px 56px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--surface-border);
+      margin-bottom: 32px;
+    }
+
+    header a {
+      text-decoration: none;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.8rem;
+    }
+
+    .updated {
+      margin: 0 0 24px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    h2 {
+      margin: 24px 0 8px;
+      font-size: 1.12rem;
+    }
+
+    p, li {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    ul { padding-left: 20px; }
+
+    code {
+      color: var(--text);
+      background: rgba(248, 250, 252, 0.06);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.88em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="./">← Voltar para Enquadra+</a>
+      <a href="https://github.com/cybertran/Enquadra-plus-release" rel="noopener">GitHub</a>
+    </header>
+
+    <main class="card">
+      <h1>Política de Privacidade</h1>
+      <p class="updated">Última atualização: 21 de dezembro de 2026</p>
+
+      <p>
+        O <strong>Enquadra+</strong> foi projetado com arquitetura <em>local-first</em> e foco em
+        privacidade. O aplicativo é gratuito, de código aberto (licença Apache 2.0), sem anúncios
+        e sem rastreamento de usuários.
+      </p>
+
+      <h2>1. Coleta de dados pessoais</h2>
+      <p>
+        O Enquadra+ <strong>não coleta, não armazena em servidores externos e não compartilha</strong>
+        dados pessoais, placas de veículos, dados de condutores, autos de infração, localização,
+        identificadores de publicidade ou telemetria de uso.
+      </p>
+
+      <h2>2. Armazenamento local</h2>
+      <p>
+        Favoritos, anotações pessoais, preferências de tema e a base jurídica offline ficam
+        armazenados exclusivamente no próprio dispositivo do usuário. Ao desinstalar o aplicativo
+        ou limpar seus dados nas configurações do Android, essas informações são removidas.
+      </p>
+
+      <h2>3. Conexões de rede</h2>
+      <p>
+        O aplicativo só realiza conexões HTTPS quando o usuário (ou a rotina de verificação)
+        consulta diretamente fontes públicas e oficiais para verificar atualizações:
+      </p>
+      <ul>
+        <li>Planalto (<code>planalto.gov.br</code>) — texto compilado do CTB;</li>
+        <li>Portal do Governo Federal (<code>gov.br</code>) — índices e atos oficiais do CONTRAN e SENATRAN;</li>
+        <li>GitHub (<code>raw.githubusercontent.com</code>) — manifesto público <code>app-update.json</code> para conferência manual de nova versão do app.</li>
+      </ul>
+      <p>
+        Nenhuma informação pessoal ou anotação local é enviada nessas requisições.
+      </p>
+
+      <h2>4. Permissões</h2>
+      <ul>
+        <li><strong>Internet:</strong> usada apenas para consultar as fontes oficiais listadas acima e abrir documentos oficiais solicitados pelo usuário.</li>
+        <li><strong>Notificações (opcional):</strong> usada apenas para avisar quando houver nova atualização verificada das fontes normativas.</li>
+      </ul>
+
+      <h2>5. Independência institucional</h2>
+      <p>
+        O Enquadra+ é um projeto independente e não representa oficialmente órgãos de trânsito
+        estaduais, municipais ou federais. Os documentos jurídicos exibidos são obtidos de fontes
+        públicas oficiais.
+      </p>
+
+      <h2>6. Contato e transparência</h2>
+      <p>
+        Por ser open source, todo o código-fonte pode ser auditado em
+        <a href="https://github.com/cybertran/Enquadra-plus-release" rel="noopener">github.com/cybertran/Enquadra-plus-release</a>.
+        Dúvidas ou relatos relacionados à privacidade ou segurança podem ser enviados pela aba
+        <a href="https://github.com/cybertran/Enquadra-plus-release/issues" rel="noopener">Issues</a>
+        ou conforme descrito em <code>SECURITY.md</code>.
+      </p>
+    </main>
+  </div>
+</body>
+</html>

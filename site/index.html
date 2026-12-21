@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Enquadra+ — aplicativo Android gratuito, offline e open source para consulta rápida de legislação oficial de trânsito (CTB, MBFT, CONTRAN e SENATRAN)." />
+  <meta name="theme-color" content="#13263E" />
+  <title>Enquadra+ — Consulta prática de trânsito</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%2313263E'/%3E%3Cpath fill='%23F8FAFC' d='M16.5,23 H54.5 Q57,23 57,25.5 V33 Q57,35.5 54.5,35.5 H16.5 Q14,35.5 14,33 V25.5 Q14,23 16.5,23 Z'/%3E%3Cpath fill='%23F8FAFC' d='M16.5,47.75 H44.5 Q47,47.75 47,50.25 V57.75 Q47,60.25 44.5,60.25 H16.5 Q14,60.25 14,57.75 V50.25 Q14,47.75 16.5,47.75 Z'/%3E%3Cpath fill='%23F8FAFC' d='M16.5,72.5 H54.5 Q57,72.5 57,75 V82.5 Q57,85 54.5,85 H16.5 Q14,85 14,82.5 V75 Q14,72.5 16.5,72.5 Z'/%3E%3Cpath fill='%23D4AF37' d='M62.5,47.75 H91.5 Q94,47.75 94,50.25 V57.75 Q94,60.25 91.5,60.25 H62.5 Q60,60.25 60,57.75 V50.25 Q60,47.75 62.5,47.75 Z'/%3E%3Cpath fill='%23D4AF37' d='M73.25,37 H80.75 Q83.25,37 83.25,39.5 V68.5 Q83.25,71 80.75,71 H73.25 Q70.75,71 70.75,68.5 V39.5 Q70.75,37 73.25,37 Z'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0c1a2c;
+      --bg-alt: #13263e;
+      --surface: #162b46;
+      --surface-border: rgba(248, 250, 252, 0.12);
+      --text: #f8fafc;
+      --muted: #b6c5d8;
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.14);
+      --gold-border: rgba(212, 175, 55, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1d3759 0%, #13263e 42%, #0c1a2c 100%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      padding: 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--surface-border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .brand svg {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.01em;
+    }
+
+    nav {
+      display: flex;
+      gap: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    nav a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    nav a:hover { color: var(--text); }
+
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+    }
+
+    .hero-mark {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto 24px;
+      border-radius: 24px;
+      background: var(--bg-alt);
+      border: 1px solid var(--surface-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-mark svg {
+      width: 72px;
+      height: 72px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(2rem, 5vw, 2.85rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0 auto 30px;
+      font-size: 1.05rem;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--gold);
+      color: #0c1a2c;
+    }
+
+    .btn-secondary {
+      background: rgba(248, 250, 252, 0.08);
+      border: 1px solid var(--surface-border);
+      color: var(--text);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 36px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--surface-border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 8px;
+      font-size: 1.02rem;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .verify {
+      margin: 36px 0;
+      padding: 22px;
+      border-radius: 16px;
+      background: rgba(12, 26, 44, 0.65);
+      border: 1px solid var(--surface-border);
+    }
+
+    .verify h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+    }
+
+    .verify p {
+      margin: 8px 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .mono {
+      display: block;
+      margin: 8px 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(248, 250, 252, 0.05);
+      border: 1px solid var(--surface-border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .notice {
+      margin: 28px 0 40px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--gold-border);
+      background: var(--gold-soft);
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    footer {
+      border-top: 1px solid var(--surface-border);
+      padding: 24px 0 36px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    footer a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    @media (max-width: 520px) {
+      .hero { padding: 44px 0 32px; }
+      header { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="./">
+        <svg viewBox="0 0 108 108" aria-hidden="true">
+          <path fill="#F8FAFC" d="M16.5,23 H54.5 Q57,23 57,25.5 V33 Q57,35.5 54.5,35.5 H16.5 Q14,35.5 14,33 V25.5 Q14,23 16.5,23 Z"/>
+          <path fill="#F8FAFC" d="M16.5,47.75 H44.5 Q47,47.75 47,50.25 V57.75 Q47,60.25 44.5,60.25 H16.5 Q14,60.25 14,57.75 V50.25 Q14,47.75 16.5,47.75 Z"/>
+          <path fill="#F8FAFC" d="M16.5,72.5 H54.5 Q57,72.5 57,75 V82.5 Q57,85 54.5,85 H16.5 Q14,85 14,82.5 V75 Q14,72.5 16.5,72.5 Z"/>
+          <path fill="#D4AF37" d="M62.5,47.75 H91.5 Q94,47.75 94,50.25 V57.75 Q94,60.25 91.5,60.25 H62.5 Q60,60.25 60,57.75 V50.25 Q60,47.75 62.5,47.75 Z"/>
+          <path fill="#D4AF37" d="M73.25,37 H80.75 Q83.25,37 83.25,39.5 V68.5 Q83.25,71 80.75,71 H73.25 Q70.75,71 70.75,68.5 V39.5 Q70.75,37 73.25,37 Z"/>
+        </svg>
+        <span class="brand-name">Enquadra+</span>
+      </a>
+      <nav>
+        <a href="#recursos">Recursos</a>
+        <a href="#verificacao">Assinatura</a>
+        <a href="privacidade.html">Privacidade</a>
+        <a href="https://github.com/cybertran/Enquadra-plus-release" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-mark" aria-hidden="true">
+          <svg viewBox="0 0 108 108">
+            <path fill="#F8FAFC" d="M16.5,23 H54.5 Q57,23 57,25.5 V33 Q57,35.5 54.5,35.5 H16.5 Q14,35.5 14,33 V25.5 Q14,23 16.5,23 Z"/>
+            <path fill="#F8FAFC" d="M16.5,47.75 H44.5 Q47,47.75 47,50.25 V57.75 Q47,60.25 44.5,60.25 H16.5 Q14,60.25 14,57.75 V50.25 Q14,47.75 16.5,47.75 Z"/>
+            <path fill="#F8FAFC" d="M16.5,72.5 H54.5 Q57,72.5 57,75 V82.5 Q57,85 54.5,85 H16.5 Q14,85 14,82.5 V75 Q14,72.5 16.5,72.5 Z"/>
+            <path fill="#D4AF37" d="M62.5,47.75 H91.5 Q94,47.75 94,50.25 V57.75 Q94,60.25 91.5,60.25 H62.5 Q60,60.25 60,57.75 V50.25 Q60,47.75 62.5,47.75 Z"/>
+            <path fill="#D4AF37" d="M73.25,37 H80.75 Q83.25,37 83.25,39.5 V68.5 Q83.25,71 80.75,71 H73.25 Q70.75,71 70.75,68.5 V39.5 Q70.75,37 73.25,37 Z"/>
+          </svg>
+        </div>
+        <span class="badge">v0.3.0-beta.1 · Android · Open Source</span>
+        <h1>Consulta prática de trânsito, offline e oficial.</h1>
+        <p class="subtitle">
+          Aplicativo Android gratuito e de código aberto para consulta rápida de infrações,
+          CTB, MBFT, Resoluções CONTRAN, Portarias SENATRAN e ferramentas de apoio à fiscalização.
+        </p>
+        <div class="actions">
+          <a class="btn btn-primary" href="https://github.com/cybertran/Enquadra-plus-release/releases/download/v0.3.0-beta.1/Enquadra.apk" rel="noopener">
+            Baixar Enquadra.apk (v0.3.0-beta.1)
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/cybertran/Enquadra-plus-release" rel="noopener">
+            Ver código-fonte
+          </a>
+        </div>
+      </section>
+
+      <section id="recursos" class="grid" aria-label="Recursos principais">
+        <article class="card">
+          <h2>Local-first e offline</h2>
+          <p>Pesquisa instantânea no CTB, nas fichas do MBFT, em normas e sinalização sem depender de sinal de internet em campo.</p>
+        </article>
+        <article class="card">
+          <h2>Fontes públicas oficiais</h2>
+          <p>Base estruturada a partir de documentos oficiais publicados pelo Planalto, CONTRAN, SENATRAN e Diário Oficial da União.</p>
+        </article>
+        <article class="card">
+          <h2>Ferramentas operacionais</h2>
+          <p>Fiscalização por veículo, fluxos guiados, alcoolemia, CNH, equipamentos obrigatórios, códigos TOM, bússola e crimes de trânsito.</p>
+        </article>
+        <article class="card">
+          <h2>Zero coleta de dados</h2>
+          <p>Sem contas, sem anúncios, sem rastreadores e sem envio de placas, condutores ou anotações para servidores externos.</p>
+        </article>
+      </section>
+
+      <section id="verificacao" class="verify">
+        <h2>Verificação oficial de integridade</h2>
+        <p>Baixe sempre pela página oficial de releases do GitHub. Para versões anteriores (<strong>alpha.10 a alpha.14</strong>), desinstale o aplicativo antigo uma única vez antes de instalar a <strong>v0.3.0-beta.1</strong> devido à retomada do certificado oficial abaixo.</p>
+        <p><strong>SHA-256 do <code>Enquadra.apk</code> (v0.3.0-beta.1):</strong></p>
+        <code class="mono">FBA588DB433BDA27FE80B69BBF18C907E8844F8E3D100F2EB7396A4740116744</code>
+        <p><strong>Certificado oficial de assinatura (SHA-256):</strong></p>
+        <code class="mono">50:D7:B4:DD:CA:B4:B9:37:62:C1:1A:3E:BB:1C:EF:44:4B:45:F3:EE:8F:F4:79:B7:3F:07:F2:51:15:C9:E1:18</code>
+      </section>
+
+      <div class="notice">
+        <strong>Independência institucional:</strong> o Enquadra+ é um projeto independente e comunitário,
+        não representa oficialmente órgãos públicos (como DETRAN, SENATRAN ou polícias) e não substitui
+        os sistemas oficiais de autuação nem a leitura integral da legislação vigente.
+      </div>
+    </main>
+
+    <footer>
+      <span>Enquadra+ · Licença <a href="https://github.com/cybertran/Enquadra-plus-release/blob/main/LICENSE" rel="noopener">Apache 2.0</a></span>
+      <span>
+        <a href="privacidade.html">Política de Privacidade</a> ·
+        <a href="https://github.com/cybertran/Enquadra-plus-release/releases" rel="noopener">Releases</a> ·
+        <a href="https://github.com/cybertran/Enquadra-plus-release/issues" rel="noopener">Feedback e Issues</a>
+      </span>
+    </footer>
+  </div>
+</body>
+</html>
