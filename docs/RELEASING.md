@@ -91,3 +91,7 @@ A alteração do manifesto deve ser revisável e passar pelo CI antes de entrar 
 
 - **v0.3.0-beta.1 (`versionCode = 17`) em diante:** retoma oficialmente a chave de assinatura original (`50:D7:B4:DD:...`), após descontinuação da chave intermediária usada entre `v0.2.0-alpha.10` e `v0.2.0-alpha.14` (`36:37:7E:0A:...`). Usuários da `v0.2.0-alpha.10` a `v0.2.0-alpha.14` devem desinstalar a versão anterior uma única vez antes de instalar a `v0.3.0-beta.1`.
 - **v0.2.0-alpha.10 a v0.2.0-alpha.14:** assinado com o certificado intermediário `36:37:7E:0A:...`.
+
+## Histórico de licenciamento e proveniência
+
+Consulte [o registro de licenciamento e proveniência](LICENSING_AND_RELEASE_PROVENANCE.md), incluindo a exceção histórica da Beta 1 e os critérios de correspondência entre tag, código e APK. O registro não altera LICENSE nem autoriza substituir uma release existente.
