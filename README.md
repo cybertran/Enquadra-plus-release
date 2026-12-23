@@ -1,6 +1,6 @@
 # Enquadra+
 
-Repositório público e open source do Enquadra+, aplicativo Android para consulta rápida de informações oficiais de trânsito e apoio à fiscalização.
+Repositório público do Enquadra+, aplicativo Android gratuito e com código-fonte disponível para consulta rápida de informações oficiais de trânsito e apoio à fiscalização.
 
 ## Estado
 
@@ -46,6 +46,8 @@ Leia [SECURITY.md](SECURITY.md), [SECURITY_BASELINE.md](SECURITY_BASELINE.md) e 
 
 Consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações devem ser feitas por branch e pull request; mudanças diretas na branch principal não fazem parte do fluxo normal de desenvolvimento.
 
-## Licença
+## Desenvolvimento e licenciamento
 
-Código disponibilizado sob a [Apache License 2.0](LICENSE), salvo indicação específica em arquivos de terceiros.
+O Enquadra+ é gratuito em todas as funcionalidades, inclusive no trabalho remunerado. Sem anúncios, patrocínio vinculado, venda de dados, assinatura, recursos pagos ou cadastro obrigatório. O projeto adota o modelo de **código-fonte disponível** com colaboração sob a [EPIL-1.0](LICENSE). A licença proíbe monetizar o material abrangido e as derivações que dele dependam.
+
+Consulte o [aviso de licenciamento](LICENSING.md) para distinguir as partes novas do histórico [Apache 2.0](LICENSES/Apache-2.0.txt). As permissões anteriores continuam válidas, inclusive para o código já publicado da Beta 1. Bibliotecas de terceiros mantêm suas próprias condições. Textos de atos oficiais não são exclusivos do projeto.

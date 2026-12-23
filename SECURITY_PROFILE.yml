@@ -4,6 +4,7 @@ security:
   baseline_source: "cybertran/Dev-references"
   asvs_version: "5.0.0"
   asvs_target: "L2-applicable"
+  # ID técnico histórico da baseline. O regime de distribuição é o de LICENSING.md.
   profile: "mobile_local_open_source"
   fail_closed: true
   scope:
