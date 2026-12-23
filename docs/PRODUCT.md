@@ -4,9 +4,9 @@
 
 O Enquadra+ será uma ferramenta Android gratuita e de uso universal para consulta rápida e apoio à fiscalização de trânsito. Toda informação normativa deve ser obtida de fontes oficiais, armazenada com referência de origem e apresentada por uma interface própria.
 
-## Modelo de acesso
+## Modelo de acesso e licenciamento (revisão de 23/12/2026)
 
-O Enquadra+ é concebido para uso gratuito e universal. O acesso às funcionalidades principais não deve depender de assinatura, período de teste, paywall, compra, plano comercial ou login obrigatório.
+Todas as funcionalidades são gratuitas, inclusive no trabalho remunerado. O projeto não admite anúncios, venda de dados, planos pagos, desbloqueios, períodos de teste, cobrança pelo acesso ou login obrigatório. Novos acréscimos próprios seguem a [EPIL-1.0](../LICENSE). Preserve os [direitos anteriores e de terceiros](../LICENSING.md). A distribuição requer código correspondente, crédito e avisos offline.
 
 Conta, autenticação ou sincronização só poderão ser consideradas futuramente se houver uma necessidade técnica independente e claramente justificada, sem transformar o acesso ao conteúdo operacional principal em serviço pago ou restrito.
 
@@ -110,7 +110,7 @@ A aplicação por tela está registrada em [UI_SELECTION_CONTROLS_AUDIT_2026-10-
 
 ## Fora do escopo
 
-O aplicativo não terá camada comercial de acesso, assinatura, período gratuito seguido de cobrança, paywall ou bloqueio das funcionalidades principais por conta/plano.
+O aplicativo não terá camada comercial de acesso, assinatura, período gratuito seguido de cobrança, paywall ou bloqueio de qualquer funcionalidade por conta ou plano.
 
 O aplicativo não copiará análises jurídicas, orientações jurídicas, comentários, explicações autorais, análises de jurisprudência, modelos autorais de terceiros, guias ou fluxogramas proprietários, identidade visual, banco extraído de outro aplicativo ou organização editorial proprietária.
 

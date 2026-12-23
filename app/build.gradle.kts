@@ -64,7 +64,8 @@ android {
 
     packaging {
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Enquadra+ 2026-12-23: preserve os textos de licença, mesmo duplicados.
+            merges += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
 }

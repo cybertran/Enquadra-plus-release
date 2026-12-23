@@ -58,3 +58,7 @@ Cada tela com lógica própria terá ViewModel responsável pelo estado observá
 ## Fontes
 
 Nenhum registro normativo deve existir sem referência de origem. O modelo de dados registra órgão, documento, seção, URL oficial, vigência e data da última verificação.
+
+## Licenças no Android (23/12/2026)
+
+**Sobre** oferece leitura local da EPIL-1.0 e dos avisos de terceiros, sem cadastro ou requisição de rede. Os textos em `assets/licenses/` são lidos sob demanda fora da thread principal. Esta área é independente dos importadores e da atualização normativa. Consulte [a conferência da distribuição](LICENSE_CHECKS.md).

@@ -55,9 +55,9 @@ O Enquadra+ usa fontes públicas e oficiais como base de verdade. Conteúdo auto
 | Atualização do aplicativo | 🟡 Distribuição oficial | Verificar manualmente a última release oficial assinada, comparar `versionCode` e oferecer download no GitHub; manter separado das atualizações jurídicas e nunca instalar silenciosamente |
 | Feedback do aplicativo | 🟡 Serviço externo opcional | Oferecer ação explícita em Sobre para abrir o formulário público do projeto no Google Forms; permitir resposta sem identificação pessoal obrigatória e pré-preencher somente UUID aleatório próprio da instalação + versão/build para correlação técnica, sem `ANDROID_ID`, IMEI, Advertising ID, telefone ou conta Google |
 
-## Modelo de acesso
+## Modelo de acesso e licenciamento (revisão de 23/12/2026)
 
-O Enquadra+ é gratuito e de uso universal. Assinatura, período de teste, paywall, plano comercial e login obrigatório para acesso às funções principais não fazem parte do produto e não devem ser tratados como lacunas de paridade com aplicativos comerciais.
+Todas as funcionalidades são gratuitas, inclusive no trabalho remunerado. O projeto não admite anúncios, venda de dados, planos pagos, desbloqueios, períodos de teste, cobrança pelo acesso ou login obrigatório. Novos acréscimos próprios seguem a [EPIL-1.0](../LICENSE). Preserve os [direitos anteriores e de terceiros](../LICENSING.md). A distribuição requer código correspondente, crédito e avisos offline.
 
 ## Ordem operacional atual
 

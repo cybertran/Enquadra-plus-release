@@ -228,6 +228,11 @@ fun AboutAppScreen(
             )
         }
 
+        // Enquadra+ 2026-12-23: acesso offline às licenças (EPIL-1.0).
+        item(key = "about-licenses") {
+            LicenseInfo()
+        }
+
         item {
             TechnicalInfoCard(
                 packageInfo = packageInfo,

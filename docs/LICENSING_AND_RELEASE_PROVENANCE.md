@@ -2,6 +2,10 @@
 
 Registro de referência: 22/12/2026. Este documento registra fatos históricos e critérios de distribuição; não substitui LICENSE, não modifica licenças nem altera termos de versões anteriores.
 
+## Transição em 23/12/2026
+
+A política do desenvolvimento novo é a EPIL-1.0. O [aviso de licenciamento](../LICENSING.md) identifica a base Apache e o primeiro commit EPIL. A tabela a seguir descreve revisões anteriores, sem reclassificar a Beta 1. O número da próxima versão não foi definido por esta alteração.
+
 ## Licença histórica do código
 
 A licença Apache-2.0 foi introduzida no commit [dd05347](https://github.com/cybertran/Enquadra-plus-release/commit/dd05347b626d898b129d62066cafd9181cb64ef1). A importação sanitizada está documentada em [OPEN_SOURCE_IMPORT.md](OPEN_SOURCE_IMPORT.md). O commit de importação é [a1fe55d](https://github.com/cybertran/Enquadra-plus-release/commit/a1fe55d38234b673f9f4581efea04925d26e4bc7).
@@ -33,4 +37,4 @@ Complemento ao [runbook](RELEASING.md), sujeito a revisão e integração ao pip
 3. Registrar hash do candidato unsigned, ferramentas, testes e gates; confirmar ausência de segredos e variante lab. Assinar offline segundo o runbook.
 4. Verificar assinatura, hash final, versão, package e certificado; testar instalação/upgrade conforme identidade e preservar dados. Registrar evidências; não confundir assinatura com reprodutibilidade.
 5. Publicar apenas após os gates aplicáveis, sem alterar releases existentes; atualizar app-update.json e site posteriormente conforme política de distribuição.
-6. Se houver qualquer mudança de licença em versão futura, registrar a fronteira exata por commit/tag/versão, preservar texto e direitos anteriores e harmonizar documentos, avisos e site antes de anúncio. Não presumir alteração a partir deste documento.
+6. Em toda mudança de licença, registrar a fronteira exata por commit/tag/versão, preservar texto e direitos anteriores e harmonizar documentos, avisos e site antes de anúncio. Não presumir alteração a partir deste documento.
