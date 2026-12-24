@@ -77,7 +77,7 @@ As senhas existem apenas na memória dos processos locais durante a assinatura e
 Fingerprint SHA-256 do certificado oficial:
 
 ```text
-36:37:7E:0A:E2:63:B8:ED:79:B2:A9:1F:C4:A4:82:69:34:BC:5B:9D:FB:D4:4E:B7:B9:3D:6F:01:7A:2B:F0:53
+50:D7:B4:DD:CA:B4:B9:37:62:C1:1A:3E:BB:1C:EF:44:4B:45:F3:EE:8F:F4:79:B7:3F:07:F2:51:15:C9:E1:18
 ```
 
 O keystore e as senhas não devem ser colocados em:
@@ -131,3 +131,5 @@ A publicação deve ser interrompida se qualquer uma destas condições ocorrer:
 - a release/tag já existir de forma conflitante.
 
 A chave privada nunca é um requisito de CI.
+
+A partir da Beta 2, materialize a base jurídica R6 imutável conforme `docs/BETA2_SOURCE_PROVENANCE.md` antes de compilar. O certificado acima é o original, retomado na Beta 1.

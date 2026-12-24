@@ -19,7 +19,7 @@ class SafeNormativeUpdateRepository(
     private val database: EnquadraDatabase,
     private val sourceClient: OfficialSourceClient = OfficialSourceClient(),
     private val store: GenerationStore = GenerationStore(context),
-    private val promoter: SafeDatasetPromoter = SafeDatasetPromoter(database),
+    private val promoter: SafeDatasetPromoter = SafeDatasetPromoter(database, context),
 ) {
 
     private val mutex = Mutex()
@@ -39,10 +39,10 @@ class SafeNormativeUpdateRepository(
 
     suspend fun checkForUpdates() {
         mutex.withLock {
-            bootstrapLocked()
-            checkCtbLocked()
-            checkNormativeCatalogLocked()
-            checkMbftLocked()
+            val blocked = bootstrapLocked()
+            if (UpdateDataset.CTB !in blocked) checkCtbLocked()
+            if (UpdateDataset.NORMATIVE_CATALOG !in blocked) checkNormativeCatalogLocked()
+            if (UpdateDataset.MBFT !in blocked) checkMbftLocked()
             refreshStates()
         }
     }
@@ -88,6 +88,9 @@ class SafeNormativeUpdateRepository(
     suspend fun rollback(dataset: UpdateDataset) {
         mutex.withLock {
             val state = store.state(dataset)
+            require(state.status != UpdateStatus.PROTECTED) {
+                "Restauração bloqueada: conflito de integridade local exige diagnóstico."
+            }
             val previousVersion = requireNotNull(state.previousVersion) {
                 "Não existe geração anterior para restaurar."
             }
@@ -123,47 +126,55 @@ class SafeNormativeUpdateRepository(
         }
     }
 
-    private suspend fun bootstrapLocked() {
+    private suspend fun bootstrapLocked(): Set<UpdateDataset> {
+        val blocked = mutableSetOf<UpdateDataset>()
         UpdateDataset.entries.forEach { dataset ->
-            val bundledJson = loadBundledAsset(dataset)
-            val bundledVersion = JSONObject(bundledJson).getString("version")
-            val installedVersion = installedVersion(dataset)
+            try {
+                val bundledJson = loadBundledAsset(dataset)
+                val bundledVersion = JSONObject(bundledJson).getString("version")
+                val installedVersion = installedVersion(dataset)
 
-            if (installedVersion == bundledVersion) {
-                validateBundledSnapshot(dataset, bundledJson)
-                val root = JSONObject(bundledJson)
-                val recordCount = root.optInt(
-                    "recordCount",
-                    root.optJSONArray("records")?.length() ?: 0,
-                )
-                val declaredContentSha = root
-                    .optString("contentSha256")
-                    .takeIf { it.matches(Regex("[A-F0-9]{64}")) }
-                val manifestContentSha = when (dataset) {
-                    UpdateDataset.MBFT ->
-                        MbftUpdateCodec.parse(bundledJson).contentSha256
-                    else ->
-                        declaredContentSha ?: CanonicalJson.sha256Upper(bundledJson)
-                }
-                store.bootstrap(
-                    dataset = dataset,
-                    activeVersion = bundledVersion,
-                    activeJson = bundledJson,
-                    manifest = GenerationManifest.bootstrap(
+                if (installedVersion == bundledVersion) {
+                    validateBundledSnapshot(dataset, bundledJson)
+                    val root = JSONObject(bundledJson)
+                    val recordCount = root.optInt(
+                        "recordCount",
+                        root.optJSONArray("records")?.length() ?: 0,
+                    )
+                    val declaredContentSha = root
+                        .optString("contentSha256")
+                        .takeIf { it.matches(Regex("[A-F0-9]{64}")) }
+                    val manifestContentSha = when (dataset) {
+                        UpdateDataset.MBFT ->
+                            MbftUpdateCodec.parse(bundledJson).contentSha256
+                        else ->
+                            declaredContentSha ?: CanonicalJson.sha256Upper(bundledJson)
+                    }
+                    store.bootstrap(
                         dataset = dataset,
-                        version = bundledVersion,
-                        generatedAt = root.optString("generatedAt"),
-                        verifiedAt = root.optString("verifiedAt"),
-                        contentSha256 = manifestContentSha,
-                        recordCount = recordCount,
-                    ),
-                )
-            }
+                        activeVersion = bundledVersion,
+                        activeJson = bundledJson,
+                        manifest = GenerationManifest.bootstrap(
+                            dataset = dataset,
+                            version = bundledVersion,
+                            generatedAt = root.optString("generatedAt"),
+                            verifiedAt = root.optString("verifiedAt"),
+                            contentSha256 = manifestContentSha,
+                            recordCount = recordCount,
+                        ),
+                    )
+                }
 
-            store.recoverAgainstDatabase(dataset, installedVersion)
+                store.recoverAgainstDatabase(dataset, installedVersion)
+            } catch (error: ImmutableGenerationConflictException) {
+                // Fail closed for this dataset without aborting other sources.
+                blocked += dataset
+                store.protectBootstrapConflict(dataset, error.message.orEmpty())
+            }
         }
 
         refreshStates()
+        return blocked
     }
 
     private suspend fun checkCtbLocked() {
@@ -217,6 +228,19 @@ class SafeNormativeUpdateRepository(
                     clearCandidate = true,
                 )
                 return
+            }
+
+            if (
+                !store.isParserProven(dataset, CtbUpdateCodec.PARSER_VERSION) &&
+                CtbUpdateCodec.hasStableCoreParity(active, candidate)
+            ) {
+                store.markParserProven(
+                    dataset = dataset,
+                    parserVersion = CtbUpdateCodec.PARSER_VERSION,
+                    activeVersion = active.version,
+                    checkedAt = checkedAt,
+                    proofMethod = "STABLE_CORE_PARITY",
+                )
             }
 
             if (!store.isParserProven(dataset, CtbUpdateCodec.PARSER_VERSION)) {
@@ -280,7 +304,7 @@ class SafeNormativeUpdateRepository(
                 dataset = dataset,
                 status = UpdateStatus.SOURCE_UNAVAILABLE,
                 checkedAt = checkedAt,
-                message = "A consulta à fonte oficial do CTB não foi concluída: ${OfficialSourceErrorDiagnostics.describe(error.cause ?: error)}. A base ativa foi preservada.",
+                message = "A consulta à fonte oficial do CTB não foi concluída: ${safeMessage(error)} A base ativa foi preservada.",
             )
         } catch (error: IllegalArgumentException) {
             store.mark(
@@ -322,30 +346,71 @@ class SafeNormativeUpdateRepository(
             val active = NormativeUpdateCodec.parse(activeJson)
             NormativeUpdateCodec.validate(active).requireValid("Base normativa ativa inválida")
 
-            val specs = OfficialSourcePolicy.normativeSources(currentYearUtc())
+            val currentYear = currentYearUtc()
+            val activeSourceUrls = active.sources.mapTo(mutableSetOf(), NormativeUpdateSource::url)
+            val specs = OfficialSourcePolicy.normativeSources(currentYear)
             val pages = mutableListOf<Pair<OfficialSourceSpec, OfficialFetchResult>>()
             for (spec in specs) {
-                pages += spec to sourceClient.fetch(spec)
+                try {
+                    pages += spec to sourceClient.fetch(spec)
+                } catch (error: SourceUnavailableException) {
+                    if (isUnpublishedCurrentYearSenatranIndex(spec, currentYear, activeSourceUrls, error)) {
+                        continue
+                    }
+                    throw error
+                }
             }
 
-            val candidate = NormativeUpdateCodec.build(
+            val downloaded = NormativeUpdateCodec.build(
                 pages = pages,
                 checkedAt = checkedAt,
             )
+            val reconciliation = NormativeUpdateCodec.preserveKnownGoodLinks(
+                active = active,
+                downloaded = downloaded,
+            )
+            val candidate = reconciliation.candidate
             val diff = NormativeUpdateCodec.diff(active, candidate)
+            val linkNote = if (reconciliation.retainedOfficialLinks > 0) {
+                " ${reconciliation.retainedOfficialLinks} links antigos preservados, " +
+                    "sem substituição automática."
+            } else {
+                ""
+            }
 
             if (!diff.hasSemanticChanges) {
+                // Link-only changes are not an exact parser reproduction.
+                // A proof must never be issued unless every known act and
+                // official source is independently reproduced by the parser.
+                if (!NormativeUpdateCodec.hasStableCoreParity(active, downloaded)) {
+                    store.mark(
+                        dataset = dataset,
+                        status = UpdateStatus.CANDIDATE_BLOCKED,
+                        checkedAt = checkedAt,
+                        message = "Verificação inconclusiva: a fonte não reproduziu " +
+                            "todos os atos e páginas oficiais conhecidos." + linkNote,
+                        diff = diff,
+                        clearCandidate = true,
+                    )
+                    return
+                }
                 store.markParserProven(
                     dataset = dataset,
                     parserVersion = NormativeUpdateCodec.PARSER_VERSION,
                     activeVersion = active.version,
                     checkedAt = checkedAt,
+                    proofMethod = if (reconciliation.retainedOfficialLinks > 0) {
+                        "STABLE_CORE_PARITY"
+                    } else {
+                        "EXACT_REPRODUCTION"
+                    },
                 )
                 store.mark(
                     dataset = dataset,
                     status = UpdateStatus.UP_TO_DATE,
                     checkedAt = checkedAt,
-                    message = "Índices oficiais verificados; nenhuma alteração material detectada.",
+                    message = "Índices oficiais verificados; nenhuma alteração material detectada." +
+                        linkNote,
                     diff = diff,
                     clearCandidate = true,
                 )
@@ -374,11 +439,27 @@ class SafeNormativeUpdateRepository(
                     dataset = dataset,
                     status = UpdateStatus.CANDIDATE_BLOCKED,
                     checkedAt = checkedAt,
-                    message = blockedMessage(report) + fieldSummary,
+                    message = blockedMessage(report) + fieldSummary + linkNote +
+                        NormativeUpdateCodec.changedIdentitySummary(active, candidate),
                     diff = diff,
                     clearCandidate = true,
                 )
                 return
+            }
+
+            if (
+                !store.isParserProven(dataset, NormativeUpdateCodec.PARSER_VERSION) &&
+                NormativeUpdateCodec.hasStableCoreParity(active, downloaded)
+            ) {
+                // Evidence is limited to the previously validated acts' legal
+                // identity and content. Changed document links are not approved.
+                store.markParserProven(
+                    dataset = dataset,
+                    parserVersion = NormativeUpdateCodec.PARSER_VERSION,
+                    activeVersion = active.version,
+                    checkedAt = checkedAt,
+                    proofMethod = "STABLE_CORE_PARITY",
+                )
             }
 
             if (!store.isParserProven(dataset, NormativeUpdateCodec.PARSER_VERSION)) {
@@ -386,7 +467,9 @@ class SafeNormativeUpdateRepository(
                     dataset = dataset,
                     status = UpdateStatus.CANDIDATE_BLOCKED,
                     checkedAt = checkedAt,
-                    message = "Atualização bloqueada: esta versão do parser normativo ainda não reproduziu uma base conhecida e boa sem divergências.",
+                    message = "Atualização bloqueada: não foi possível reproduzir " +
+                        "identidade, assunto, data e fonte dos atos conhecidos. " +
+                        "Necessária revisão do parser." + linkNote,
                     diff = diff,
                     clearCandidate = true,
                 )
@@ -402,7 +485,8 @@ class SafeNormativeUpdateRepository(
                     dataset = dataset,
                     status = UpdateStatus.CANDIDATE_APPROVED,
                     checkedAt = checkedAt,
-                    message = "A candidata já validada continua atual nas fontes oficiais.",
+                    message = "A candidata já validada continua atual nas fontes oficiais." +
+                        linkNote,
                     diff = diff,
                 )
                 return
@@ -433,19 +517,22 @@ class SafeNormativeUpdateRepository(
                         "REQUIRED_ACTS",
                         "SOURCE_SET_SUPERSET",
                         "DIFF_NO_UNEXPLAINED_REMOVALS",
+                        "PREVIOUS_OFFICIAL_URLS_PRESERVED",
+                        "KNOWN_GOOD_LEGAL_CORE_PARITY",
                     ),
                     diff = diff,
                 ),
                 checkedAt = checkedAt,
                 diff = diff,
-                message = "Candidata CONTRAN/SENATRAN aprovada pelas validações determinísticas.",
+                message = "Candidata CONTRAN/SENATRAN aprovada pelas validações determinísticas." +
+                    linkNote,
             )
         } catch (error: SourceUnavailableException) {
             store.mark(
                 dataset = dataset,
                 status = UpdateStatus.SOURCE_UNAVAILABLE,
                 checkedAt = checkedAt,
-                message = "A consulta a uma ou mais fontes oficiais não foi concluída: ${safeMessage(error.cause ?: error)}. A base ativa foi preservada.",
+                message = "A consulta a uma ou mais fontes oficiais não foi concluída: ${safeMessage(error)} A base ativa foi preservada.",
             )
         } catch (error: IllegalArgumentException) {
             store.mark(
@@ -527,13 +614,19 @@ class SafeNormativeUpdateRepository(
                 sourceHtml = indexFetch.decodeText(),
                 checkedAt = checkedAt,
             )
-            val detectedMbftActs = indexRecords.filter { act ->
-                act.number != 985 &&
-                    act.year >= 2023 &&
-                    MBFT_985_REFERENCE.containsMatchIn(
-                        act.subject + " " + act.status.orEmpty(),
-                    )
+            val discovery = MbftIndexDiscovery.inspect(indexRecords, registry.recognizedAmendments)
+            if (discovery.missingKnown.isNotEmpty()) {
+                store.mark(
+                    dataset = dataset,
+                    status = UpdateStatus.CANDIDATE_BLOCKED,
+                    checkedAt = checkedAt,
+                    message = "Verificação MBFT inconclusiva: o índice não reproduziu atos conhecidos: " +
+                        discovery.missingKnown.joinToString { "${it.first}/${it.second}" },
+                    clearCandidate = true,
+                )
+                return
             }
+            val detectedMbftActs = discovery.detected
 
             val unknownActs = detectedMbftActs.filter { act ->
                 (act.number to act.year) !in registry.recognizedAmendments
@@ -701,7 +794,7 @@ class SafeNormativeUpdateRepository(
                 dataset = dataset,
                 status = UpdateStatus.SOURCE_UNAVAILABLE,
                 checkedAt = checkedAt,
-                message = "A consulta à fonte oficial do MBFT não foi concluída: ${safeMessage(error.cause ?: error)}. A base ativa foi preservada.",
+                message = "A consulta à fonte oficial do MBFT não foi concluída: ${safeMessage(error)} A base ativa foi preservada.",
             )
         } catch (error: IllegalArgumentException) {
             store.mark(
@@ -797,7 +890,21 @@ class SafeNormativeUpdateRepository(
     private companion object {
         val UTC: TimeZone = TimeZone.getTimeZone("UTC")
         val BRAZIL_TIME_ZONE: TimeZone = TimeZone.getTimeZone("America/Sao_Paulo")
-        val MBFT_985_REFERENCE = Regex("""\b985(?:/22)?\b""", RegexOption.IGNORE_CASE)
         const val RELATIONS_DATASET_ID = "infraction-relations"
     }
+}
+
+internal fun isUnpublishedCurrentYearSenatranIndex(
+    spec: OfficialSourceSpec,
+    currentYear: Int,
+    activeSourceUrls: Set<String>,
+    error: SourceUnavailableException,
+): Boolean {
+    if (spec.kind != OfficialSourceKind.TRANSPORT_HTML) return false
+    if (spec.url in activeSourceUrls) return false
+    val expectedUrl =
+        "https://www.gov.br/transportes/pt-br/assuntos/transito/senatran/portarias-$currentYear"
+    if (spec.url != expectedUrl) return false
+    val root = generateSequence<Throwable>(error) { it.cause }.take(8).last()
+    return root.message?.trim() == "Fonte oficial respondeu HTTP 404."
 }

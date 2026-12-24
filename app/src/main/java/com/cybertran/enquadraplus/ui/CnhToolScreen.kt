@@ -41,7 +41,8 @@ private enum class CnhScenario(
     ELECTRIC_4250(
         "Elétrico/híbrido até 4.250 kg",
         "Categoria B",
-        "Propulsão elétrica ou híbrida com tração predominantemente elétrica.",
+        "Propulsão elétrica ou híbrida com tração predominantemente elétrica; " +
+            "observar eventuais critérios adicionais do CONTRAN (CTB, art. 143, § 2º-A).",
     ),
     MOTORHOME(
         "Motor-casa: até 6.000 kg ou até 8 lugares",
@@ -71,9 +72,17 @@ private enum class CnhScenario(
 }
 
 @Composable
-fun CnhToolScreen(contentPadding: PaddingValues) {
-    var selectedName by rememberSaveable { mutableStateOf<String?>(null) }
+fun CnhToolScreen(
+    contentPadding: PaddingValues,
+    inspectionVehicleId: String? = null,
+) {
+    // Avoid carrying a general scenario into a different inspection vehicle.
+    var selectedName by rememberSaveable(inspectionVehicleId) {
+        mutableStateOf<String?>(null)
+    }
     val selected = CnhScenario.entries.firstOrNull { it.name == selectedName }
+    var showExceptionalValidity by rememberSaveable { mutableStateOf(false) }
+    val guidance = inspectionVehicleId?.let(::vehicleCnhGuidance)
     val uriHandler = LocalUriHandler.current
 
     LazyColumn(
@@ -90,6 +99,53 @@ fun CnhToolScreen(contentPadding: PaddingValues) {
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
             )
+        }
+
+        guidance?.let { rule ->
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = rule.heading,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = rule.explanation,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = rule.legalBasis,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "Ver fonte oficial desta regra",
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri(rule.sourceUrl)
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+            item {
+                Text(
+                    text = "Os cenários gerais abaixo não substituem a regra específica " +
+                        "do veículo selecionado.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
 
         items(CnhScenario.entries) { scenario ->
@@ -175,6 +231,74 @@ fun CnhToolScreen(contentPadding: PaddingValues) {
                 color = MaterialTheme.colorScheme.primary,
             )
         }
+
+        item {
+            Text(
+                text = if (showExceptionalValidity) {
+                    "Ocultar regra excepcional de validade (2026)"
+                } else {
+                    "Consultar regra excepcional de validade da CNH/ACC (2026)"
+                },
+                modifier = Modifier.clickable {
+                    showExceptionalValidity = !showExceptionalValidity
+                },
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+
+        if (showExceptionalValidity) {
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                    ),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = "Prorrogação excepcional — CNH e ACC",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = "Documentos com vencimento de 05/06/2026 a 08/12/2026 " +
+                                "tiveram a validade excepcionalmente prorrogada até 09/12/2026. " +
+                                "Após essa data, os condutores abrangidos dispõem de 30 dias " +
+                                "para renovar. A prorrogação não se aplica a condutores com " +
+                                "o direito de dirigir suspenso ou cassado.",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Text(
+                            text = "Confira a data do fato e a situação da habilitação. " +
+                                "O prazo para renovação não é, isoladamente, uma decisão " +
+                                "de enquadramento ou prova de habilitação regular.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "Ver Deliberação CONTRAN 279/2026 (arts. 1º a 4º)",
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri(CNH_EXTENSION_279_SOURCE_URL)
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = "Ver Resolução CONTRAN 1.033/2026",
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri(CNH_EXTENSION_1033_SOURCE_URL)
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -212,3 +336,9 @@ private const val CTB_SOURCE_URL =
 
 private const val CNH_SOURCE_URL =
     "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/Resolucao10202025.pdf"
+
+private const val CNH_EXTENSION_279_SOURCE_URL =
+    "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/deliberacoes/deliberacao2792026.pdf/@@display-file/file"
+
+private const val CNH_EXTENSION_1033_SOURCE_URL =
+    "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao10332026.pdf/@@display-file/file"

@@ -30,6 +30,33 @@ class CtbUpdateCodecTest {
     }
 
     @Test
+    fun parserSeparatesVetoedArticle67BWithoutMisreadingInternalReference() {
+        val html = """
+            <p>CAPÍTULO III-A</p>
+            <p>Art. 67-A. Disposição do capítulo.</p>
+            <p>§ 8o (VETADO). (Incluído Lei nº 12.619, de 2012)</p>
+            <p>Art 67-B. (VETADO).</p>
+            <p>(Incluído Lei nº 12.619, de 2012)</p>
+            <p>(Vigência)</p>
+            <p>Art. 67-C. Regras de direção.</p>
+            <p>Art 67-B. citado como referência histórica.</p>
+            <p>ANEXO I</p>
+            <p>DOS CONCEITOS E DEFINIÇÕES</p>
+            <p>ACOSTAMENTO - parte da via.</p>
+            <p>VIADUTO - obra de arte.</p>
+        """.trimIndent()
+        val records = CtbHtmlParser.parse(html)
+        assertEquals(listOf("art-67-a", "art-67-b", "art-67-c", "anexo-i"),
+            records.map { it.id })
+        assertFalse(records[0].text.contains("67-B"))
+        assertTrue(records[0].text.contains("§ 8o (VETADO)"))
+        assertTrue(records[1].text.startsWith("Art. 67-B. (VETADO)."))
+        assertTrue(records[1].text.contains("Lei nº 12.619, de 2012"))
+        assertEquals("CAPÍTULO III-A", records[1].chapter)
+        assertTrue(records[2].text.contains("Art 67-B. citado"))
+    }
+
+    @Test
     fun transitionBlocksAnyUnexplainedRemoval() {
         val report = CtbUpdateCodec.validateDiff(
             UpdateDiff(

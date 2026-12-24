@@ -60,7 +60,7 @@ data class CtbUpdateRecord(
 
 object CtbUpdateCodec {
 
-    const val PARSER_VERSION = "ctb-html-v1"
+    const val PARSER_VERSION = "ctb-html-v2"
 
     private const val SOURCE_DOCUMENT =
         "Lei nº 9.503/1997 — Código de Trânsito Brasileiro — texto compilado"
@@ -75,6 +75,9 @@ object CtbUpdateCodec {
         )
 
         val records = CtbHtmlParser.parse(fetch.decodeText())
+        require(records.any { it.id == "art-67-b" }) {
+            "Extração atual do CTB não contém o dispositivo vetado Art. 67-B."
+        }
         val recordMaps = records.map(CtbUpdateRecord::toMap)
         val contentSha = CanonicalJson.sha256Upper(CanonicalJson.encode(recordMaps))
 
@@ -198,6 +201,32 @@ object CtbUpdateCodec {
         }
 
         return ValidationReport(issues)
+    }
+
+    /**
+     * Proves that this CTB parser faithfully reproduces the stable core of the
+     * active known-good baseline even on a clean install after legislative edits.
+     * Fails closed on any removal, duplicate ID, missing anchor, or >15% drift.
+     */
+    fun hasStableCoreParity(
+        active: CtbDatasetPayload,
+        candidate: CtbDatasetPayload,
+    ): Boolean {
+        if (active.records.size < 300 || candidate.records.size < active.records.size) {
+            return false
+        }
+        val candidateById = candidate.records.associateBy(CtbUpdateRecord::id)
+        if (candidateById.size != candidate.records.size) return false
+        if (!REQUIRED_IDS.all { it in candidateById }) return false
+
+        var exactMatches = 0
+        for (old in active.records) {
+            val fresh = candidateById[old.id] ?: return false
+            if (CanonicalJson.encode(old.toMap()) == CanonicalJson.encode(fresh.toMap())) {
+                exactMatches++
+            }
+        }
+        return exactMatches * 100 >= active.records.size * 85
     }
 
     fun diff(
@@ -404,7 +433,13 @@ internal object CtbHtmlParser {
                 continue
             }
 
-            val match = articleRegex.matchEntire(line)
+            // The official heading of the vetoed Art. 67-B lacks the first dot.
+            // Do not relax recognition of unrelated in-body references.
+            val articleLine = line.replace(
+                Regex("""^Art 67-B\.(?=\s*(?:\(VETADO\)|$))"""),
+                "Art. 67-B.",
+            )
+            val match = articleRegex.matchEntire(articleLine)
             if (match != null) {
                 flush()
                 currentNumber = match.groupValues[1].toInt()
@@ -412,7 +447,7 @@ internal object CtbHtmlParser {
                 articleChapter = currentChapter
                 articleSection = currentSection
                 articleSubsection = currentSubsection
-                currentText = mutableListOf(line)
+                currentText = mutableListOf(articleLine)
                 continue
             }
 

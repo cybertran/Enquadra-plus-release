@@ -52,7 +52,7 @@ data class OfficialPdfRequest(
     val initialPageIndex: Int = 0,
 )
 
-private data class PdfPageResult(
+internal data class PdfPageResult(
     val bitmap: Bitmap,
     val pageIndex: Int,
     val pageCount: Int,
@@ -237,8 +237,38 @@ fun OfficialPdfScreen(
     }
 }
 
+/**
+ * The gov.br document pages (whose paths end in .pdf) are Plone HTML pages.
+ * The actual PDF binary is exposed at the published, same-origin download
+ * endpoint. Never render the HTML document or follow untrusted file links.
+ */
+internal fun officialPdfBinaryUrl(landingUrl: String): URI {
+    val officialPage = validateOfficialPdfUrl(landingUrl)
+    if (auditedDouPdf(landingUrl) != null) return officialPage
+    return validateOfficialPdfTransferUrl(
+        officialPage.toString() + GOV_BR_PDF_BINARY_SUFFIX,
+    )
+}
+
+internal fun validateOfficialPdfTransferUrl(url: String): URI {
+    val uri = URI(url)
+    val rawPath = uri.rawPath.orEmpty()
+    val suffix = listOf(
+        GOV_BR_PDF_BINARY_SUFFIX,
+        "/%40%40display-file/file",
+    ).firstOrNull { rawPath.endsWith(it) }
+    if (suffix != null) {
+        val landing = uri.toString().removeSuffix(suffix)
+        validateOfficialPdfUrl(landing)
+        return uri
+    }
+    return validateOfficialPdfUrl(url)
+}
+
 internal fun validateOfficialPdfUrl(url: String): URI {
     val uri = URI(url)
+    // Explicitly pinned official DOU PDF URLs only; not a generic in.gov.br allowlist.
+    if (auditedDouPdf(url) != null) return uri
     val host = uri.host?.lowercase()
     require(uri.scheme.equals("https", ignoreCase = true)) {
         "Somente PDFs oficiais via HTTPS são permitidos."
@@ -249,8 +279,11 @@ internal fun validateOfficialPdfUrl(url: String): URI {
     require(uri.port == -1 || uri.port == 443) {
         "Porta do PDF oficial não permitida."
     }
-    require(uri.userInfo == null && uri.fragment == null) {
+    require(uri.userInfo == null && uri.fragment == null && uri.rawQuery == null) {
         "URL do PDF oficial inválida."
+    }
+    require(uri.rawPath?.contains("..") != true) {
+        "Caminho do PDF oficial inválido."
     }
     require(uri.path.startsWith("/transportes/pt-br/assuntos/transito/")) {
         "Caminho do PDF oficial não permitido."
@@ -261,7 +294,7 @@ internal fun validateOfficialPdfUrl(url: String): URI {
     return uri
 }
 
-private fun loadOfficialPdfPage(
+internal fun loadOfficialPdfPage(
     context: Context,
     url: String,
     requestedPageIndex: Int,
@@ -341,7 +374,11 @@ private fun cachedOfficialPdf(
     context: Context,
     url: String,
 ): File {
+    // Some gov.br .pdf URLs serve the actual binary; others are Plone HTML
+    // landing pages. Detect that difference before using the official binary
+    // endpoint so both publication modes remain supported.
     var current = validateOfficialPdfUrl(url)
+    val dou = auditedDouPdf(url)
     val cacheName = "official-" + sha256(url) + ".pdf"
     val cacheDirectory = File(context.cacheDir, OFFICIAL_PDF_CACHE_DIR).apply {
         require(exists() || mkdirs()) {
@@ -350,7 +387,9 @@ private fun cachedOfficialPdf(
     }
     val cached = File(cacheDirectory, cacheName)
 
-    if (cached.isFile && cached.length() in 5..MAX_PDF_BYTES && hasPdfHeader(cached)) {
+    if (cached.isFile && cached.length() in 5..MAX_PDF_BYTES && hasPdfHeader(cached) &&
+        (dou == null || matchesAuditedDouHash(cached, dou.sha256))
+    ) {
         return cached
     }
 
@@ -370,7 +409,12 @@ private fun cachedOfficialPdf(
                 }
                 val location = connection.getHeaderField("Location")
                     ?: error("Redirecionamento oficial sem destino.")
-                current = validateOfficialPdfUrl(current.resolve(location).toString())
+                val target = current.resolve(location).toString()
+                // Do not follow a redirect away from the exact audited publication.
+                require(
+                    if (dou != null) target == dou.pdfUrl else auditedDouPdf(target) == null,
+                ) { "Redirecionamento DOU não auditado." }
+                current = validateOfficialPdfTransferUrl(target)
                 return@repeat
             }
 
@@ -380,8 +424,20 @@ private fun cachedOfficialPdf(
 
             val contentType = connection.contentType.orEmpty()
             val mediaType = contentType.substringBefore(';').trim().lowercase()
-            require(mediaType == "application/pdf") {
-                "Fonte oficial retornou tipo de conteúdo inesperado: $contentType"
+            if (
+                mediaType in setOf("text/html", "application/xhtml+xml") &&
+                current.path.endsWith(".pdf", ignoreCase = true)
+            ) {
+                // The published gov.br document page links to this exact
+                // same-origin binary endpoint; never render untrusted HTML.
+                current = officialPdfBinaryUrl(current.toString())
+                return@repeat
+            }
+            require(
+                mediaType in setOf("application/pdf", "application/octet-stream")
+            ) {
+                "Documento oficial não disponibilizou um PDF para leitura no aplicativo. " +
+                    "Abra no navegador para consultar a fonte."
             }
 
             val declaredLength = connection.contentLengthLong
@@ -411,6 +467,9 @@ private fun cachedOfficialPdf(
                     "A fonte oficial não retornou um arquivo PDF válido."
                 }
 
+                require(dou == null || matchesAuditedDouHash(temp, dou.sha256)) {
+                    "O PDF do DOU difere da publicação auditada. Consulte o índice oficial."
+                }
                 if (cached.exists()) cached.delete()
                 require(temp.renameTo(cached)) {
                     "Não foi possível armazenar o PDF oficial em cache."
@@ -468,11 +527,25 @@ private fun hasPdfHeader(file: File): Boolean {
     return read == 5 && header.decodeToString() == "%PDF-"
 }
 
+internal fun matchesAuditedDouHash(file: File, expected: String): Boolean {
+    val digest = MessageDigest.getInstance("SHA-256")
+    FileInputStream(file).use { input ->
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+    }
+    return digest.digest().joinToString("") { "%02x".format(it) }.equals(expected, ignoreCase = true)
+}
+
 private fun sha256(value: String): String =
     MessageDigest.getInstance("SHA-256")
         .digest(value.toByteArray(Charsets.UTF_8))
         .joinToString("") { "%02x".format(it) }
 
+private const val GOV_BR_PDF_BINARY_SUFFIX = "/@@display-file/file"
 private const val OFFICIAL_PDF_CACHE_DIR = "official-pdfs"
 private const val PDF_RENDER_WIDTH = 1200
 private const val MAX_PDF_RENDER_DIMENSION = 10_000

@@ -5,6 +5,7 @@ Descreva objetivamente a mudança.
 ## Validação
 
 - [ ] Trabalhei fora da branch principal.
+- [ ] Posso licenciar minha contribuição sob a EPIL-1.0 e indiquei materiais de terceiros, licenças e alterações, quando houver.
 - [ ] Revisei o diff.
 - [ ] Não adicionei segredos, keystores, credenciais ou dados privados.
 - [ ] Executei os testes aplicáveis.

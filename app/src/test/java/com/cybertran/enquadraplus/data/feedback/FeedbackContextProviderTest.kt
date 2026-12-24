@@ -9,6 +9,26 @@ import org.junit.Test
 
 class FeedbackContextProviderTest {
     @Test
+    fun withoutOptInReturnsBareUrlWithoutCreatingId() {
+        val base = "https://docs.google.com/forms/d/e/example/viewform"
+        val url = FeedbackContextProvider.feedbackUrl(base, "entry.123", false) {
+            error("Diagnostics must not run without opt-in")
+        }
+        assertEquals(base, url)
+    }
+
+    @Test
+    fun explicitOptInIncludesOnlyProvidedDiagnostic() {
+        val base = "https://docs.google.com/forms/d/e/example/viewform"
+        val url = FeedbackContextProvider.feedbackUrl(base, "entry.123", true) {
+            FeedbackContextProvider.diagnosticPayload("test-id", "1.0", 1)
+        }
+        assertTrue(url.contains("installation_id%3Dtest-id"))
+        assertTrue(url.contains("app_version%3D1.0"))
+        assertTrue(url.contains("version_code%3D1"))
+    }
+
+    @Test
     fun reusesExistingInstallationId() {
         val dir = Files.createTempDirectory("feedback-id").toFile()
         val file = File(dir, "id")

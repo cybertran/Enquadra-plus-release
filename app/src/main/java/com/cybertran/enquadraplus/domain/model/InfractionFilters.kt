@@ -27,7 +27,7 @@ data class InfractionFilters(
         if (classifications.isNotEmpty() && infraction.classification !in classifications) {
             return false
         }
-        if (points.isNotEmpty() && infraction.points !in points) {
+        if (points.isNotEmpty() && infraction.operationalPoints !in points) {
             return false
         }
         if (crimeOnly && !infraction.canConfigureTrafficCrime) {

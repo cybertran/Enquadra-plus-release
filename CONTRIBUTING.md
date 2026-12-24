@@ -1,6 +1,10 @@
 # Contribuindo com o Enquadra+
 
-Obrigado pelo interesse em contribuir.
+## Licença das contribuições
+
+Leia a [EPIL-1.0](LICENSE) e o [aviso de licenciamento](LICENSING.md) antes do envio. Ao propor uma contribuição para integração, confirme que pode licenciá-la sob a EPIL-1.0, informe quais arquivos alterou e identifique código, imagens, fontes e outros materiais preexistentes, sua origem, licença e avisos. As condições anteriores permanecem válidas. Para contribuições anteriores à transição, não se presume aceite de uma licença nova.
+
+A contribuição é licenciada desde o envio intencional informado, sem cessão de titularidade ou autorização automática para relicenciar. Relato de erro ou sugestão por si só não transfere direitos. Não inclua restrições de acesso ao código correspondente nem mecanismos de monetização. Se uma dependência mudar, atualize os avisos e siga [a conferência de licenças](docs/LICENSE_CHECKS.md).
 
 ## Fluxo Git
 

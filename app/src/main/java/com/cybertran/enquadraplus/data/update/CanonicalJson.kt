@@ -14,6 +14,13 @@ object CanonicalJson {
     fun encodeParsedJson(json: String): String =
         encode(toKotlinValue(JSONObject(json)))
 
+    // Formatting and object-key order do not change an immutable JSON snapshot.
+    // Invalid JSON or any difference in values is never treated as equivalent.
+    fun hasEquivalentParsedContent(existing: String, incoming: String): Boolean =
+        runCatching {
+            encodeParsedJson(existing) == encodeParsedJson(incoming)
+        }.getOrDefault(false)
+
     fun sha256Upper(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256")
             .digest(bytes)

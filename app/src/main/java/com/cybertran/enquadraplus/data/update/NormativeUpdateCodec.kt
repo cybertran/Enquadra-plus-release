@@ -2,6 +2,9 @@ package com.cybertran.enquadraplus.data.update
 
 import org.json.JSONObject
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Element
+import org.jsoup.nodes.Node
+import org.jsoup.nodes.TextNode
 import java.net.URI
 import java.text.Normalizer
 
@@ -52,7 +55,7 @@ data class NormativeUpdateSource(
 }
 
 private val SENATRAN_PORTARIA_PDF_RE =
-    Regex("""(?i)portaria[_-]?(\d+)[_-]?(\d{4})\.pdf$""")
+    Regex("""(?i)portaria[_-]?(\d{1,3}(?:[._-]\d{3})+|\d{1,5})[_-]?(\d{4})\.pdf$""")
 
 private fun hasMismatchedSenatranPortariaDocument(
     url: String,
@@ -63,7 +66,7 @@ private fun hasMismatchedSenatranPortariaDocument(
         .getOrNull()
         .orEmpty()
     val match = SENATRAN_PORTARIA_PDF_RE.find(filename) ?: return false
-    val linkedNumber = match.groupValues[1].toIntOrNull() ?: return false
+    val linkedNumber = match.groupValues[1].replace(Regex("[._-]"), "").toIntOrNull() ?: return false
     val linkedYear = match.groupValues[2].toIntOrNull() ?: return false
     return linkedNumber != number || linkedYear != year
 }
@@ -101,9 +104,19 @@ data class NormativeUpdateRecord(
         )
 }
 
+data class NormativeLinkReconciliation(
+    val candidate: NormativeDatasetPayload,
+    val retainedOfficialLinks: Int,
+)
+
+/**
+ * Official-index HTML is not reliable evidence that a previously audited
+ * document URL must be replaced. Preserve known-good references while
+ * independently examining legal metadata and newly published acts.
+ */
 object NormativeUpdateCodec {
 
-    const val PARSER_VERSION = "normative-html-v2"
+    const val PARSER_VERSION = "normative-html-v4"
 
     private const val SOURCE_DOCUMENT =
         "Índices oficiais de Resoluções e Deliberações CONTRAN e Portarias SENATRAN"
@@ -369,6 +382,83 @@ object NormativeUpdateCodec {
         return ValidationReport(issues)
     }
 
+    /**
+     * Do not let a changed/missing anchor in the official index overwrite an
+     * already installed, validated document reference for the same act.
+     * Source hashes and all non-link fields remain those freshly extracted.
+     * New acts retain the URL parsed from their official index.
+     */
+    fun preserveKnownGoodLinks(
+        active: NormativeDatasetPayload,
+        downloaded: NormativeDatasetPayload,
+    ): NormativeLinkReconciliation {
+        val activeById = active.records.associateBy(NormativeUpdateRecord::id)
+        var retained = 0
+        val records = downloaded.records.map { fresh ->
+            val installed = activeById[fresh.id] ?: return@map fresh
+            require(
+                fresh.agency == installed.agency &&
+                    fresh.actType == installed.actType &&
+                    fresh.number == installed.number &&
+                    fresh.year == installed.year,
+            ) {
+                "Identidade de ato existente diverge em ${fresh.id}."
+            }
+            if (installed.officialUrl == fresh.officialUrl) {
+                fresh
+            } else {
+                // Never accept a different document purely because HTML links
+                // changed; a later, independently audited link-update path
+                // can replace this known-good URL.
+                retained++
+                fresh.copy(officialUrl = installed.officialUrl)
+            }
+        }
+        val contentSha = CanonicalJson.sha256Upper(
+            CanonicalJson.encode(records.map(NormativeUpdateRecord::toMap)),
+        )
+        val reconciled = downloaded.copy(
+            version = "${downloaded.verifiedAt}-norms-${contentSha.take(12).lowercase()}",
+            contentSha256 = contentSha,
+            records = records,
+        )
+        validate(reconciled).requireValid("Reconciliação normativa inválida")
+        return NormativeLinkReconciliation(reconciled, retained)
+    }
+
+    /**
+     * Narrow first-run calibration against a known-good full catalog.
+     * The HTML parser must reproduce every existing act identity, subject,
+     * enactment date and source-page association exactly. Only bounded
+     * publication/status/label metadata may differ. Document links are NOT
+     * deemed trustworthy by this proof and are preserved separately.
+     */
+    fun hasStableCoreParity(
+        active: NormativeDatasetPayload,
+        downloaded: NormativeDatasetPayload,
+    ): Boolean {
+        if (active.records.size < 3_100 || downloaded.records.size < active.records.size) {
+            return false
+        }
+        val downloadedById = downloaded.records.associateBy(NormativeUpdateRecord::id)
+        if (downloadedById.size != downloaded.records.size) return false
+
+        val oldSources = active.sources.map(NormativeUpdateSource::url).toSet()
+        val newSources = downloaded.sources.map(NormativeUpdateSource::url).toSet()
+        if (!newSources.containsAll(oldSources)) return false
+
+        return active.records.all { old ->
+            val fresh = downloadedById[old.id] ?: return@all false
+            old.agency == fresh.agency &&
+                old.actType == fresh.actType &&
+                old.number == fresh.number &&
+                old.year == fresh.year &&
+                old.subject == fresh.subject &&
+                old.actDate == fresh.actDate &&
+                old.sourcePageUrl == fresh.sourcePageUrl
+        }
+    }
+
     fun diff(
         active: NormativeDatasetPayload,
         candidate: NormativeDatasetPayload,
@@ -389,6 +479,21 @@ object NormativeUpdateCodec {
             changed = changed,
             removed = removed,
         )
+    }
+
+    /** Bounded technical summary; never changes the candidate or validation. */
+    fun changedIdentitySummary(
+        active: NormativeDatasetPayload,
+        candidate: NormativeDatasetPayload,
+    ): String {
+        val old = active.records.mapTo(mutableSetOf(), NormativeUpdateRecord::id)
+        val fresh = candidate.records.mapTo(mutableSetOf(), NormativeUpdateRecord::id)
+        fun describe(label: String, ids: Set<String>): String =
+            if (ids.isEmpty()) "" else {
+                " $label: " + ids.sorted().take(20).joinToString() +
+                    if (ids.size > 20) " (mais ${ids.size - 20})." else "."
+            }
+        return describe("IDs incluídos", fresh - old) + describe("IDs ausentes", old - fresh)
     }
 
     /**
@@ -565,7 +670,7 @@ internal object NormativeHtmlParser {
                         actDate = actDate.text.ifBlank { null },
                         publicationDate = publicationDate.text.ifBlank { null },
                         subject = subject.text,
-                        status = status.text.takeUnless { it.isBlank() || it == "--" },
+                        status = normalizeStatus(status.text),
                         officialUrl = normalizeHref(pageUrl, numberLabel.href),
                         sourcePageUrl = pageUrl,
                         lastCheckedAt = checkedAt,
@@ -614,7 +719,7 @@ internal object NormativeHtmlParser {
                         actDate = null,
                         publicationDate = publicationDate.text.ifBlank { null },
                         subject = subject.text,
-                        status = observation?.text?.takeUnless { it.isBlank() || it == "--" },
+                        status = observation?.text?.let(::normalizeStatus),
                         officialUrl = normalizeHref(pageUrl, numberLabel.href),
                         sourcePageUrl = pageUrl,
                         lastCheckedAt = checkedAt,
@@ -659,7 +764,7 @@ internal object NormativeHtmlParser {
                         actDate = null,
                         publicationDate = publicationDate.text.ifBlank { null },
                         subject = subject.text,
-                        status = observation?.text?.takeUnless { it.isBlank() || it == "--" },
+                        status = observation?.text?.let(::normalizeStatus),
                         officialUrl = normalizePortariaHref(
                             pageUrl = pageUrl,
                             href = numberLabel.href,
@@ -681,13 +786,31 @@ internal object NormativeHtmlParser {
                 .filter { child -> child.tagName() == "td" || child.tagName() == "th" }
                 .map { cell ->
                     Cell(
-                        text = normalizeText(cell.text()),
-                        href = cell.selectFirst("a[href]")?.attr("href")?.takeIf(String::isNotBlank),
+                        text = canonicalCellText(cell),
+                        href = cell.select("a[href]").firstNotNullOfOrNull { it.attr("href").takeIf(String::isNotBlank) },
                     )
                 }
             cells.takeIf { it.isNotEmpty() }
         }
     }
+
+    // Match the audited Python TableParser: text nodes in document order,
+    // a separator after every anchor and at <br>. This is not a change
+    // to any substantive legal field or to the canonical diff.
+    private fun canonicalCellText(cell: Element): String = normalizeText(buildString {
+        fun visit(node: Node) {
+            if (node is TextNode) append(node.getWholeText())
+            if (node is Element && node.normalName() == "br") append(' ')
+            node.childNodes().forEach(::visit)
+            if (node is Element && node.normalName() == "a") append(' ')
+        }
+        cell.childNodes().forEach(::visit)
+    })
+
+    private fun normalizeStatus(value: String): String? =
+        normalizeText(value).takeUnless { it.isBlank() || it.matches(Regex("[\\s–—-]+")) }
+
+    private val NUMBER_RE = Regex("""(\d{1,3}(?:\.\d{3})+|\d{1,5})""")
 
     private fun normalizeText(value: String): String =
         value.replace('\u00A0', ' ')
@@ -711,7 +834,7 @@ internal object NormativeHtmlParser {
     }
 
     private fun parseNumber(value: String): Int? =
-        Regex("""(\d{1,4})""").find(value)?.groupValues?.get(1)?.toIntOrNull()
+        NUMBER_RE.find(value)?.groupValues?.get(1)?.replace(".", "")?.toIntOrNull()
 
     private fun normalizeHref(
         pageUrl: String,
@@ -745,7 +868,7 @@ internal object NormativeHtmlParser {
     ): String {
         val base = "${slugify(agency)}-${slugify(actType)}-$year-$number"
         val remainder = normalizeText(
-            Regex("""\d{1,4}""").replaceFirst(numberLabel, ""),
+            NUMBER_RE.replaceFirst(numberLabel, ""),
         )
         val suffix = slugify(remainder)
         return if (suffix.isNotBlank() && suffix != slugify(actType)) "$base-$suffix" else base

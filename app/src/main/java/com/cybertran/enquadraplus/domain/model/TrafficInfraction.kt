@@ -24,7 +24,39 @@ data class TrafficInfraction(
     val relatedCodes: List<String>,
     val relatedInfractions: List<RelatedInfractionReference>,
     val sources: List<OfficialSourceReference>,
-)
+) {
+    // The imported points remain the exact transcription of the official MBFT.
+    // This reviewed exception applies only to the documented 611-40 conflict.
+    val hasReviewedPointsConflict: Boolean
+        get() = contentStatus == InfractionContentStatus.SOURCE_CONFLICT &&
+            code == "611-40" && article == "Art. 213, II" &&
+            classification == InfractionClassification.SERIOUS && points == 7
+
+    val operationalPoints: Int?
+        get() = if (hasReviewedPointsConflict) 5 else points
+
+    val hasReviewedAlcoholMeasureConflict: Boolean
+        get() {
+            val expectedArticle = when (code) {
+                "516-91", "516-92" -> "Art. 165"
+                "757-91", "757-92" -> "Art. 165-A"
+                else -> return false
+            }
+            return contentStatus == InfractionContentStatus.SOURCE_CONFLICT &&
+                article == expectedArticle &&
+                classification == InfractionClassification.VERY_SERIOUS &&
+                points == null &&
+                administrativeMeasure.orEmpty().contains(
+                    "recolhimento do documento de habilitação e retenção do veículo",
+                    ignoreCase = true,
+                ) &&
+                sourceConflicts.any { conflict ->
+                    conflict.contains("art. 12", ignoreCase = true) &&
+                        conflict.contains("recolhimento", ignoreCase = true) &&
+                        conflict.contains("1.031/2026")
+                }
+        }
+}
 
 enum class InfractionContentStatus {
     VERIFIED,

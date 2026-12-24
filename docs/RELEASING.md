@@ -91,3 +91,11 @@ A alteração do manifesto deve ser revisável e passar pelo CI antes de entrar 
 
 - **v0.3.0-beta.1 (`versionCode = 17`) em diante:** retoma oficialmente a chave de assinatura original (`50:D7:B4:DD:...`), após descontinuação da chave intermediária usada entre `v0.2.0-alpha.10` e `v0.2.0-alpha.14` (`36:37:7E:0A:...`). Usuários da `v0.2.0-alpha.10` a `v0.2.0-alpha.14` devem desinstalar a versão anterior uma única vez antes de instalar a `v0.3.0-beta.1`.
 - **v0.2.0-alpha.10 a v0.2.0-alpha.14:** assinado com o certificado intermediário `36:37:7E:0A:...`.
+
+## Histórico de licenciamento e proveniência
+
+Consulte [o registro de licenciamento e proveniência](LICENSING_AND_RELEASE_PROVENANCE.md), incluindo a exceção histórica da Beta 1 e os critérios de correspondência entre tag, código e APK. O registro não altera LICENSE nem autoriza substituir uma release existente.
+
+## Licenciamento do candidato (23/12/2026)
+
+Antes de assinar, seguir [LICENSE_CHECKS.md](LICENSE_CHECKS.md) e o [aviso de licenciamento](../LICENSING.md). Conferir avisos no APK final e publicar com a versão o endereço gratuito e imutável do código correspondente, a identificação da licença e as alterações. Se a fonte for oferecida por link, mantê-lo durante a oferta e por 90 dias após a última entrega da versão, sem reduzir prazos de terceiros. Não inferir licença pelo número do APK. A Beta 1 já publicada mantém o histórico Apache. Atualizar os metadados de distribuição e o site somente após a validação da nova versão.

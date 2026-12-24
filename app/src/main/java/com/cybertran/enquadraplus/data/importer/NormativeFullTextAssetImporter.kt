@@ -7,7 +7,8 @@ import com.cybertran.enquadraplus.data.local.EnquadraDatabase
 import com.cybertran.enquadraplus.data.local.InfractionNormLinkEntity
 import com.cybertran.enquadraplus.data.local.NormativeFullTextEntity
 import com.cybertran.enquadraplus.data.local.NormativeFullTextSearchEntity
-import java.io.ByteArrayOutputStream
+import java.io.FileNotFoundException
+import java.io.InputStream
 import java.security.MessageDigest
 import java.util.zip.GZIPInputStream
 import org.json.JSONArray
@@ -26,131 +27,134 @@ class NormativeFullTextAssetImporter(
         val installedCatalog = normativeDao.getDatasetVersion(NORMATIVE_DATASET_ID)
 
         if (installedCatalog != manifest.catalogVersion) {
-            database.withTransaction {
-                normativeDao.clearInfractionNormLinks()
-                normativeDao.clearFullTextSearchIndex()
-                normativeDao.clearFullTexts()
-                normativeDao.clearDatasetMetadata(FULLTEXT_DATASET_ID)
-                normativeDao.clearDatasetMetadata(LINKS_DATASET_ID)
-            }
+            // The bundled full-text asset belongs to an older catalog revision.
+            // Do NOT delete already validated text/link rows for unchanged acts:
+            // a safe incremental catalog promotion may have retained them.
+            // Only a compatible asset can replace them.
             return
         }
 
-        val installedFullText = normativeDao.getDatasetVersion(FULLTEXT_DATASET_ID)
-        if (installedFullText == manifest.version) {
-            return
-        }
-
-        val linksJson = readAssetOrNull(LINKS_PATH)
-        val installedMbftVersion =
-            infractionDao.getDatasetVersion(MBFT_DATASET_ID)
-        val linkImport =
-            if (linksJson == null) {
-                LinkImport(
-                    version = manifest.version + "-links-unavailable",
-                    records = emptyList(),
-                )
-            } else {
-                parseLinksIfCompatible(
-                    json = linksJson,
-                    expectedCatalogVersion = manifest.catalogVersion,
-                    installedMbftVersion = installedMbftVersion,
-                )
-            }
-        val links = linkImport.records
-
+        // The MBFT and catalog may be restored independently. In particular,
+        // an unchanged full-text generation must not hide missing links.
         database.withTransaction {
             val transactionCatalog =
                 normativeDao.getDatasetVersion(NORMATIVE_DATASET_ID)
-            require(transactionCatalog == manifest.catalogVersion) {
-                "Catálogo normativo mudou durante a importação do texto integral."
-            }
-
-            normativeDao.clearInfractionNormLinks()
-            normativeDao.clearFullTextSearchIndex()
-            normativeDao.clearFullTexts()
-            normativeDao.clearDatasetMetadata(FULLTEXT_DATASET_ID)
-            normativeDao.clearDatasetMetadata(LINKS_DATASET_ID)
-
-            var importedFullTextCount = 0
-            for (chunk in manifest.chunks) {
-                val raw = readGzipAsset("norms/fulltext/" + chunk.file)
-                require(sha256(raw) == chunk.contentSha256) {
-                    "Hash divergente no pacote normativo " + chunk.file
+            if (transactionCatalog != manifest.catalogVersion) return@withTransaction
+            val installedFullText = normativeDao.getDatasetVersion(FULLTEXT_DATASET_ID)
+            val installedMbftVersion = infractionDao.getDatasetVersion(MBFT_DATASET_ID)
+            val linksJson = readAssetOrNull(LINKS_PATH)
+            val linkImport =
+                if (linksJson == null) {
+                    LinkImport(
+                        version = manifest.version + "-links-unavailable",
+                        records = emptyList(),
+                    )
+                } else {
+                    parseLinksIfCompatible(
+                        json = linksJson,
+                        expectedCatalogVersion = manifest.catalogVersion,
+                        installedMbftVersion = installedMbftVersion,
+                    )
                 }
+            val links = linkImport.records
+            val needsFullText = installedFullText != manifest.version ||
+                normativeDao.fullTextCount() != manifest.recordCount ||
+                normativeDao.fullTextSearchCount() != manifest.recordCount
+            val needsLinks = normativeDao.getDatasetVersion(LINKS_DATASET_ID) != linkImport.version ||
+                normativeDao.infractionNormLinkCount() != links.size
 
-                val payload = JSONObject(raw.decodeToString())
-                require(payload.getString("catalogVersion") == manifest.catalogVersion) {
-                    "Pacote de texto integral não corresponde ao catálogo normativo."
-                }
-
-                val records = payload.getJSONArray("records")
-                require(records.length() == chunk.recordCount) {
-                    "Contagem divergente no pacote " + chunk.file
-                }
-
-                val fullTextBatch = mutableListOf<NormativeFullTextEntity>()
-                val searchBatch = mutableListOf<NormativeFullTextSearchEntity>()
-                records.objects().forEach { item ->
-                    val actId = item.getString("actId")
-                    val text = item.getString("text")
-                    require(text.isNotBlank()) {
-                        "Texto integral vazio para " + actId
+            if (needsFullText) {
+                normativeDao.clearFullTextSearchIndex()
+                normativeDao.clearFullTexts()
+                normativeDao.clearDatasetMetadata(FULLTEXT_DATASET_ID)
+                var importedFullTextCount = 0
+                for (chunk in manifest.chunks) {
+                    val raw = readNormativeChunk(chunk.file) { context.assets.open(it) }
+                    require(sha256(raw) == chunk.contentSha256) {
+                        "Hash divergente no pacote normativo " + chunk.file
                     }
-                    fullTextBatch += NormativeFullTextEntity(
-                        actId = actId,
-                        sourceSha256 = item.getString("sourceSha256"),
-                        mediaType = item.getString("mediaType"),
-                        pageCount =
-                            if (item.isNull("pageCount")) null else item.getInt("pageCount"),
-                        text = text,
-                    )
-                    searchBatch += NormativeFullTextSearchEntity(
-                        actId = actId,
-                        text = text,
-                    )
+
+                    val payload = JSONObject(raw.decodeToString())
+                    require(payload.getString("catalogVersion") == manifest.catalogVersion) {
+                        "Pacote de texto integral não corresponde ao catálogo normativo."
+                    }
+
+                    val records = payload.getJSONArray("records")
+                    require(records.length() == chunk.recordCount) {
+                        "Contagem divergente no pacote " + chunk.file
+                    }
+
+                    val fullTextBatch = mutableListOf<NormativeFullTextEntity>()
+                    val searchBatch = mutableListOf<NormativeFullTextSearchEntity>()
+                    records.objects().forEach { item ->
+                        val actId = item.getString("actId")
+                        val text = item.getString("text")
+                        require(text.isNotBlank()) {
+                            "Texto integral vazio para " + actId
+                        }
+                        fullTextBatch += NormativeFullTextEntity(
+                            actId = actId,
+                            sourceSha256 = item.getString("sourceSha256"),
+                            mediaType = item.getString("mediaType"),
+                            pageCount =
+                                if (item.isNull("pageCount")) null else item.getInt("pageCount"),
+                            text = text,
+                        )
+                        searchBatch += NormativeFullTextSearchEntity(
+                            actId = actId,
+                            text = text,
+                        )
+                    }
+
+                    normativeDao.insertFullTexts(fullTextBatch)
+                    normativeDao.insertFullTextSearchEntries(searchBatch)
+                    importedFullTextCount += fullTextBatch.size
                 }
 
-                normativeDao.insertFullTexts(fullTextBatch)
-                normativeDao.insertFullTextSearchEntries(searchBatch)
-                importedFullTextCount += fullTextBatch.size
+                require(importedFullTextCount == manifest.recordCount) {
+                    "Contagem total do texto integral diverge do manifesto."
+                }
+                require(normativeDao.fullTextCount() == manifest.recordCount &&
+                    normativeDao.fullTextSearchCount() == manifest.recordCount) {
+                    "Texto integral ou índice instalado diverge do manifesto."
+                }
+                normativeDao.insertDatasetMetadata(
+                    DatasetMetadataEntity(
+                        datasetId = FULLTEXT_DATASET_ID,
+                        version = manifest.version,
+                        generatedAt = manifest.generatedAt,
+                        verifiedAt = manifest.generatedAt,
+                        sourceDocument = "Texto integral de atos normativos oficiais",
+                        sourceUrl = "asset://norms/fulltext",
+                        knownAmendments =
+                            "Vinculado ao catálogo " + manifest.catalogVersion,
+                        recordCount = importedFullTextCount,
+                    ),
+                )
             }
-
-            require(importedFullTextCount == manifest.recordCount) {
-                "Contagem total do texto integral diverge do manifesto."
+            if (needsLinks) {
+                normativeDao.clearInfractionNormLinks()
+                normativeDao.clearDatasetMetadata(LINKS_DATASET_ID)
+                for (batch in links.chunked(500)) {
+                    normativeDao.insertInfractionNormLinks(batch)
+                }
+                require(normativeDao.infractionNormLinkCount() == links.size) {
+                    "Quantidade de vínculos instalada diverge da fonte."
+                }
+                normativeDao.insertDatasetMetadata(
+                    DatasetMetadataEntity(
+                        datasetId = LINKS_DATASET_ID,
+                        version = linkImport.version,
+                        generatedAt = manifest.generatedAt,
+                        verifiedAt = manifest.generatedAt,
+                        sourceDocument = "Vínculos auditáveis entre infrações e atos normativos",
+                        sourceUrl = "asset://infraction_norm_links.json",
+                        knownAmendments =
+                            "Somente referência explícita no MBFT ou citação direta do artigo do CTB",
+                        recordCount = links.size,
+                    ),
+                )
             }
-
-            for (batch in links.chunked(500)) {
-                normativeDao.insertInfractionNormLinks(batch)
-            }
-
-            normativeDao.insertDatasetMetadata(
-                DatasetMetadataEntity(
-                    datasetId = FULLTEXT_DATASET_ID,
-                    version = manifest.version,
-                    generatedAt = manifest.generatedAt,
-                    verifiedAt = manifest.generatedAt,
-                    sourceDocument = "Texto integral de atos normativos oficiais",
-                    sourceUrl = "asset://norms/fulltext",
-                    knownAmendments =
-                        "Vinculado ao catálogo " + manifest.catalogVersion,
-                    recordCount = importedFullTextCount,
-                ),
-            )
-
-            normativeDao.insertDatasetMetadata(
-                DatasetMetadataEntity(
-                    datasetId = LINKS_DATASET_ID,
-                    version = linkImport.version,
-                    generatedAt = manifest.generatedAt,
-                    verifiedAt = manifest.generatedAt,
-                    sourceDocument = "Vínculos auditáveis entre infrações e atos normativos",
-                    sourceUrl = "asset://infraction_norm_links.json",
-                    knownAmendments =
-                        "Somente referência explícita no MBFT ou citação direta do artigo do CTB",
-                    recordCount = links.size,
-                ),
-            )
         }
     }
 
@@ -238,16 +242,6 @@ class NormativeFullTextAssetImporter(
             context.assets.open(path).bufferedReader().use { it.readText() }
         }.getOrNull()
 
-    private fun readGzipAsset(path: String): ByteArray =
-        context.assets.open(path).use { input ->
-            GZIPInputStream(input).use { gzip ->
-                ByteArrayOutputStream().use { output ->
-                    gzip.copyTo(output)
-                    output.toByteArray()
-                }
-            }
-        }
-
     private fun sha256(value: ByteArray): String =
         MessageDigest.getInstance("SHA-256")
             .digest(value)
@@ -286,3 +280,23 @@ private data class LinkImport(
     val version: String,
     val records: List<InfractionNormLinkEntity>,
 )
+
+
+/** AAPT can expose the uncompressed JSON under the name without .gz.
+ * Only a missing original permits fallback; corrupt gzip fails closed.
+ * The importer still checks SHA-256 of the returned uncompressed bytes.
+ */
+internal fun readNormativeChunk(file: String, open: (String) -> InputStream): ByteArray {
+    require(Regex("""chunk-[0-9]+\.json\.gz""").matches(file)) {
+        "Nome inválido de pacote normativo."
+    }
+    val path = "norms/fulltext/" + file
+    val compressed = try {
+        open(path)
+    } catch (_: FileNotFoundException) {
+        return open(path.removeSuffix(".gz")).use { it.readBytes() }
+    }
+    return compressed.use { input ->
+        GZIPInputStream(input).use { it.readBytes() }
+    }
+}

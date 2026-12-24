@@ -21,6 +21,24 @@ object OfficialSourcePolicy {
     const val CTB_URL =
         "https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm"
 
+    private const val CTB_SECONDARY_OFFICIAL_URL =
+        "https://planalto.gov.br/ccivil_03/leis/l9503compilado.htm"
+
+    /**
+     * Same published CTB document on the two already-approved Planalto hosts.
+     * A network failure may retry the other host, but never a third party,
+     * changed path, HTTP endpoint or unchecked TLS certificate.
+     */
+    fun retryUrls(spec: OfficialSourceSpec): List<String> {
+        validate(spec.url, spec.kind)
+        return if (spec.kind == OfficialSourceKind.CTB_HTML && spec.url == CTB_URL) {
+            listOf(CTB_URL, CTB_SECONDARY_OFFICIAL_URL)
+                .onEach { validate(it, OfficialSourceKind.CTB_HTML) }
+        } else {
+            listOf(spec.url)
+        }
+    }
+
     const val CONTRAN_INDEX_URL =
         "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-Senatran/resolucoes-contran"
 

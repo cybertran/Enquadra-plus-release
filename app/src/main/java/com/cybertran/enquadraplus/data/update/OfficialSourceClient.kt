@@ -30,38 +30,52 @@ internal object OfficialSourceErrorDiagnostics {
                 "Falha na conexão HTTPS/TLS com a fonte oficial."
             is java.net.SocketException ->
                 "Conexão interrompida durante a consulta (SocketException)."
-            else -> (root.message ?: root::class.java.simpleName)
-                .replace(Regex("\\s+"), " ")
-                .take(300)
+            else -> Regex("""^Fonte oficial respondeu HTTP (\d{3})\.?$""")
+                .matchEntire(root.message.orEmpty())
+                ?.let { "Fonte oficial respondeu HTTP ${it.groupValues[1]}." }
+                ?: "Falha de transporte (${root::class.java.simpleName})."
         }
     }
+}
+
+// Diagnostic evidence includes the approved endpoint host and standardized
+// failure type for each attempt, never HTTP response bodies or credentials.
+internal suspend fun fetchOfficialWithRetries(
+    spec: OfficialSourceSpec,
+    attemptFetch: (OfficialSourceSpec, String) -> OfficialFetchResult,
+    pause: suspend (Long) -> Unit,
+): OfficialFetchResult {
+    val retryUrls = OfficialSourcePolicy.retryUrls(spec)
+    val failures = mutableListOf<String>()
+    var lastError: IOException? = null
+    repeat(3) { attempt ->
+        val url = retryUrls[attempt % retryUrls.size]
+        try {
+            return attemptFetch(spec, url)
+        } catch (error: IOException) {
+            lastError = error
+            failures += "${java.net.URI(url).host}: ${OfficialSourceErrorDiagnostics.describe(error)}"
+            if (attempt < 2) pause((1L shl attempt) * 1_000L)
+        }
+    }
+    throw SourceUnavailableException(
+        "Tentativas HTTPS (3): " + failures.joinToString(" | "),
+        lastError,
+    )
 }
 
 class OfficialSourceClient {
 
     suspend fun fetch(spec: OfficialSourceSpec): OfficialFetchResult =
         withContext(Dispatchers.IO) {
-            var lastError: Throwable? = null
-
-            repeat(MAX_ATTEMPTS) { attempt ->
-                try {
-                    return@withContext fetchOnce(spec)
-                } catch (error: IOException) {
-                    lastError = error
-                    if (attempt + 1 < MAX_ATTEMPTS) {
-                        delay((1L shl attempt).coerceAtMost(4L) * 1_000L)
-                    }
-                }
-            }
-
-            throw SourceUnavailableException(
-                "Não foi possível obter a fonte oficial após $MAX_ATTEMPTS tentativas.",
-                lastError,
-            )
+            fetchOfficialWithRetries(spec, ::fetchOnce) { delay(it) }
         }
 
-    private fun fetchOnce(spec: OfficialSourceSpec): OfficialFetchResult {
-        var currentUrl = spec.url
+    private fun fetchOnce(
+        spec: OfficialSourceSpec,
+        sourceUrl: String,
+    ): OfficialFetchResult {
+        var currentUrl = sourceUrl
         OfficialSourcePolicy.validate(currentUrl, spec.kind)
 
         repeat(MAX_REDIRECTS + 1) { redirectIndex ->
@@ -155,10 +169,7 @@ class OfficialSourceClient {
             readTimeout = READ_TIMEOUT_MS
             useCaches = false
             requestMethod = "GET"
-            setRequestProperty(
-                "User-Agent",
-                "EnquadraPlus/0.7 Android; atualização normativa oficial",
-            )
+            setRequestProperty("User-Agent", USER_AGENT)
             setRequestProperty(
                 "Accept",
                 acceptedContentTypes.joinToString(","),
@@ -168,9 +179,13 @@ class OfficialSourceClient {
         }
 
     private companion object {
+        // Planalto's F5 BIG-IP WAF resets connections with non-browser User-Agent strings.
+        // Keep browser-compatible tokens while still identifying EnquadraPlus.
+        const val USER_AGENT =
+            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 " +
+                "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EnquadraPlus/0.7"
         const val CONNECT_TIMEOUT_MS = 20_000
         const val READ_TIMEOUT_MS = 60_000
-        const val MAX_ATTEMPTS = 3
         const val MAX_REDIRECTS = 3
         val REDIRECT_CODES = setOf(
             HttpURLConnection.HTTP_MOVED_PERM,

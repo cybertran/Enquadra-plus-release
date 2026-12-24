@@ -1,73 +1,118 @@
-Apache License
-Version 2.0, January 2004
-http://www.apache.org/licenses/
+Licença de Interesse Público do Enquadra+
+EPIL-1.0 • 23 de dezembro de 2026
 
-TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+O uso do Enquadra+ é gratuito, inclusive em atividades remuneradas. Esta licença permite estudar, modificar e compartilhar o software, preserva o acesso ao código-fonte e veda a exploração econômica do material abrangido.
 
-1. Definitions.
+1. Abrangência
 
-"License" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document.
+1.1 Partes. Licenciante é cada titular de direitos ou pessoa autorizada a conceder esta licença. Licenciado é quem exerce uma das permissões concedidas. A concessão de cada Licenciante limita-se à parte que tem poderes para licenciar.
 
-"Licensor" shall mean the copyright owner or entity authorized by the copyright owner that is granting the License.
+1.2 Material abrangido. A EPIL-1.0 aplica-se ao código-fonte, aos executáveis, à documentação, aos recursos gráficos e aos demais elementos protegidos que o Licenciante identificar expressamente sob esta licença. O aviso de licenciamento da versão delimita esse conjunto conforme o item 11.3.
 
-"Legal Entity" shall mean the union of the acting entity and all other entities that control, are controlled by, or are under common control with that entity. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity.
+1.3 Versão derivada. É a adaptação, tradução, modificação ou combinação que incorpora ou transforma expressão protegida do material abrangido e depende de autorização do titular. Prevalece o conteúdo efetivamente utilizado, ainda que separado em arquivos, módulos, processos ou servidores distintos.
 
-"You" (or "Your") shall mean an individual or Legal Entity exercising permissions granted by this License.
+1.4 Criações independentes. A mera reunião de obras, a comunicação por interfaces e a implementação independente de função semelhante não caracterizam, por si sós, uma versão derivada. O mesmo vale para o uso de resultados que não reproduzam expressão protegida. Esta licença não confere exclusividade sobre ideias, métodos, fatos, dados de domínio público ou textos de atos oficiais. A proteção de uma base de dados limita-se, quando cabível, à expressão original da seleção, organização ou disposição do conteúdo, sem prejuízo dos direitos sobre cada elemento protegido.
 
-"Source" form shall mean the preferred form for making modifications, including but not limited to software source code, documentation source, and configuration files.
+1.5 Direitos anteriores. Permanecem válidas, em seus próprios termos, as permissões concedidas anteriormente ou por licença independente, inclusive a Apache License 2.0. A inclusão de trechos preexistentes em uma nova versão não restringe essas permissões nem as estende automaticamente aos acréscimos licenciados apenas sob a EPIL-1.0.
 
-"Object" form shall mean any form resulting from mechanical transformation or translation of a Source form, including but not limited to compiled object code, generated documentation, and conversions to other media types.
+1.6 Componentes de terceiros. Cada componente conserva sua licença. As restrições da EPIL-1.0 não reduzem os direitos que os destinatários recebem diretamente de terceiros. Quem distribuir uma combinação deve cumprir as condições de todas as licenças aplicáveis, conforme os itens 6.7 e 6.9.
 
-"Work" shall mean the work of authorship, whether in Source or Object form, made available under the License, as indicated by a copyright notice that is included in or attached to the work (an example is provided in the Appendix below).
+2. Aceitação e duração
 
-"Derivative Works" shall mean any work, whether in Source or Object form, that is based on (or derived from) the Work and for which the editorial revisions, annotations, elaborations, or other modifications represent, as a whole, an original work of authorship. For the purposes of this License, Derivative Works shall not include works that remain separable from, or merely link (or bind by name) to the interfaces of, the Work and Derivative Works thereof.
+2.1 Conhecimento prévio. Quem oferece o material deve dar ao destinatário acesso prévio, gratuito e legível a esta licença, com destaque para as restrições econômicas do item 4, as condições de distribuição e acesso remoto do item 6 e as consequências do descumprimento previstas no item 9.
 
-"Contribution" shall mean any work of authorship, including the original version of the Work and any modifications or additions to that Work or Derivative Works thereof, that is intentionally submitted to Licensor for inclusion in the Work by the copyright owner or by an individual or Legal Entity authorized to submit on behalf of the copyright owner. For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Licensor or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Licensor for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by the copyright owner as "Not a Contribution."
+2.2 Aceitação. O exercício voluntário de um direito que dependa desta licença, após a oportunidade de conhecer suas condições, manifesta a aceitação dessas condições. A simples visita a uma página e o silêncio, por si sós, não constituem aceitação. Atos permitidos por lei ou por autorização independente não dependem deste aceite.
 
-"Contributor" shall mean Licensor and any individual or Legal Entity on behalf of whom a Contribution has been received by Licensor and subsequently incorporated within the Work.
+2.3 Prazo e território. A concessão é mundial, gratuita, não exclusiva e sem royalties. Vigora pelo prazo de proteção de cada direito concedido, observadas as condições do item 9. A publicação de outra versão da licença não modifica unilateralmente as permissões já concedidas.
 
-2. Grant of Copyright License. Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.
+3. Direitos concedidos
 
-3. Grant of Patent License. Subject to the terms and conditions of this License, each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by such Contributor that are necessarily infringed by their Contribution(s) alone or by combination of their Contribution(s) with the Work to which such Contribution(s) was submitted. If You institute patent litigation against any entity (including a cross-claim or counterclaim in a lawsuit) alleging that the Work or a Contribution incorporated within the Work constitutes direct or contributory patent infringement, then any patent licenses granted to You under this License for that Work shall terminate as of the date such litigation is filed.
+3.1 Uso, modificação e distribuição. O Licenciante autoriza instalar, executar, exibir, demonstrar, estudar, testar, copiar, corrigir, traduzir, adaptar e integrar o material, criar versões derivadas e redistribuir gratuitamente o original ou a versão modificada, em código-fonte ou executável. Autoriza também o acesso remoto gratuito, observados os itens 4 a 7. É permitida a reprodução integral desta licença para informar os destinatários e acompanhar o material.
 
-4. Redistribution. You may reproduce and distribute copies of the Work or Derivative Works thereof in any medium, with or without modifications, and in Source or Object form, provided that You meet the following conditions:
+3.2 Uso profissional e institucional. Qualquer pessoa ou instituição, pública ou privada, com ou sem fins lucrativos, pode usar o software em atividades pessoais, educacionais, científicas, profissionais, empresariais ou governamentais, inclusive remuneradas. São permitidos o ganho de produtividade, a economia de custos e a remuneração de pessoal próprio para instalar, manter e adaptar o software para uso interno.
 
-     (a) You must give any other recipients of the Work or Derivative Works a copy of this License; and
+3.3 Patentes. Nos mesmos limites de prazo, território, gratuidade e finalidade, cada Licenciante autoriza o exercício das reivindicações de patente que possa licenciar e que sejam indispensáveis aos atos autorizados sobre o material tal como fornecido. Excluem-se as reivindicações que só se tornem necessárias por alteração ou combinação posterior.
 
-     (b) You must cause any modified files to carry prominent notices stating that You changed the files; and
+3.4 Direitos sobre derivações. Para os fins do art. 5º da Lei nº 9.609/1998, as partes estipulam expressamente que o Licenciado conserva os direitos que lhe couberem sobre suas criações, mas não poderá explorar economicamente a versão derivada abrangida. Sua redistribuição e oferta externa sujeitam-se aos itens 4 a 7. O Licenciado pode utilizar separadamente os elementos próprios e independentes, nos limites do item 1.
 
-     (c) You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work, excluding those notices that do not pertain to any part of the Derivative Works; and
+4. Exploração econômica vedada
 
-     (d) If the Work includes a "NOTICE" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file, excluding those notices that do not pertain to any part of the Derivative Works, in at least one of the following places: within a NOTICE text file distributed as part of the Derivative Works; within the Source form or documentation, if provided along with the Derivative Works; or, within a display generated by the Derivative Works, if and wherever such third-party notices normally appear. The contents of the NOTICE file are for informational purposes only and do not modify the License. You may add Your own attribution notices within Derivative Works that You distribute, alongside or as an addendum to the NOTICE text from the Work, provided that such additional attribution notices cannot be construed as modifying the License.
+4.1 Regra geral. Ao exercer as permissões desta licença, o Licenciado não pode oferecer o material abrangido, a versão derivada, o acesso ou suas funcionalidades em troca de vantagem patrimonial direta ou indireta, própria ou de terceiros. A vedação independe de lucro líquido, do nome da cobrança ou de quem recebe o pagamento.
 
-     You may add Your own copyright statement to Your modifications and may provide additional or different license terms and conditions for use, reproduction, or distribution of Your modifications, or for any such Derivative Works as a whole, provided Your use, reproduction, and distribution of the Work otherwise complies with the conditions stated in this License.
+4.2 Cobranças. São vedados venda, revenda, aluguel, licenciamento pago, assinatura, acesso premium, taxa de entrega ou instalação, desbloqueio pago de funções, oferta como serviço remunerado e cobrança por módulos derivados ou atualizações. Incluem-se valores obrigatórios sob o nome de doação ou reembolso.
 
-5. Submission of Contributions. Unless You explicitly state otherwise, any Contribution intentionally submitted for inclusion in the Work by You to the Licensor shall be under the terms and conditions of this License, without any additional terms or conditions. Notwithstanding the above, nothing herein shall supersede or modify the terms of any separate license agreement you may have executed with Licensor regarding such Contributions.
+4.3 Serviços específicos. Ao exercer as permissões da EPIL-1.0, o Licenciado não pode vender a terceiros serviços de instalação, adaptação, integração, manutenção ou suporte técnico específico do material, ainda que opcionais ou contratados à parte. A vedação inclui o fornecimento remunerado de versão derivada sob encomenda, respeitados os itens 3.2 e 5.
 
-6. Trademarks. This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.
+4.4 Receitas indiretas e dados. É vedado monetizar o software por anúncios, comissões, indicações remuneradas ou patrocínios vinculados a ele. A vedação inclui campanhas de arrecadação para sua oferta, desenvolvimento ou manutenção. É vedado explorar economicamente os dados dos usuários obtidos em razão da oferta, inclusive mediante venda de cadastros ou perfis. Esta licença não autoriza o tratamento de dados pessoais.
 
-7. Disclaimer of Warranty. Unless required by applicable law or agreed to in writing, Licensor provides the Work (and each Contributor provides its Contributions) on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE. You are solely responsible for determining the appropriateness of using or redistributing the Work and assume any risks associated with Your exercise of permissions under this License.
+4.5 Pacotes e intermediários. A vedação alcança cobranças por afiliadas ou intermediários e valores transferidos para outro serviço, equipamento, conta ou contrato. Consideram-se o vínculo entre as prestações, a origem da remuneração e a oferta do software como benefício específico de uma compra, mesmo que exista download gratuito em outro canal.
 
-8. Limitation of Liability. In no event and under no legal theory, whether in tort (including negligence), contract, or otherwise, unless required by applicable law (such as deliberate and grossly negligent acts) or agreed to in writing, shall any Contributor be liable to You for damages, including any direct, indirect, special, incidental, or consequential damages of any character arising as a result of this License or out of the use or inability to use the Work (including but not limited to damages for loss of goodwill, work stoppage, computer failure or malfunction, or any and all other commercial damages or losses), even if such Contributor has been advised of the possibility of such damages.
+5. Atividades permitidas
 
-9. Accepting Warranty or Additional Liability. While redistributing the Work or Derivative Works thereof, You may choose to offer, and charge a fee for, acceptance of support, warranty, indemnity, or other liability obligations and/or rights consistent with this License. However, in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor, and only if You agree to indemnify, defend, and hold each Contributor harmless for any liability incurred by, or claims asserted against, such Contributor by reason of your accepting any such warranty or additional liability.
+5.1 Trabalho remunerado. É permitido receber salário, honorários ou outra remuneração pelo trabalho em que o software é ferramenta de apoio, inclusive fiscalização, aulas, consultoria e serviços de despachante. Pode-se entregar o resultado ao cliente, sem lhe vender o acesso, as funcionalidades ou os serviços descritos no item 4.3.
 
-END OF TERMS AND CONDITIONS
+5.2 Ensino e orientação. São permitidos o ensino independente, a crítica, a recomendação e o compartilhamento de links gratuitos sem comissão. A orientação autônoma que dispense as permissões desta licença permanece fora de seu alcance.
 
-APPENDIX: How to apply the Apache License to your work.
+5.3 Infraestrutura. É permitido pagar por internet, hospedagem, armazenamento, segurança e infraestrutura geral. Receitas gerais de lojas, plataformas ou repositórios são admitidas se o acesso permanecer gratuito e não houver monetização específica do material. Quem publica deve ter poderes para conceder os direitos exigidos pelo canal de distribuição.
 
-To apply the Apache License to your work, attach the following boilerplate notice, with the fields enclosed by brackets "[]" replaced with your own identifying information. (Don't include the brackets!)  The text should be enclosed in the appropriate comment syntax for the file format. We also recommend that a file or class name and description of purpose be included on the same "printed page" as the copyright notice for easier identification within third-party archives.
+5.4 Doação espontânea. É permitido receber doações espontâneas sem contrapartida, desvinculadas do acesso ao software, de sua distribuição, desenvolvimento ou manutenção e de benefícios específicos. Aplica-se o item 4.4.
 
-Copyright [yyyy] [name of copyright owner]
+6. Redistribuição e acesso remoto
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
+6.1 Entrega de cópias. Toda redistribuição a terceiros, mesmo a grupo restrito, será gratuita e incluirá o texto integral desta licença, os avisos aplicáveis e a identificação da versão. Se houver alterações, o distribuidor deve descrevê-las e identificar seu responsável. Não pode impor condição jurídica ou barreira técnica que retire os direitos aqui concedidos.
 
-http://www.apache.org/licenses/LICENSE-2.0
+6.2 Código do executável. O distribuidor entregará simultaneamente o código-fonte correspondente ou indicará, junto ao executável, endereço gratuito para obter a versão exata. Se a distribuição for pública, o código também será público. Na distribuição restrita, basta atender aos destinatários. Se optar pelo link, deverá mantê-lo durante a oferta e por 90 dias após a última entrega dessa versão. Se o acesso falhar, deverá oferecer sem demora um meio equivalente.
 
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
+6.3 Código-fonte correspondente. É a forma preferida para modificar a versão entregue, com as alterações, configurações, scripts e instruções necessários para compilar e instalar uma versão funcionalmente equivalente. Devem ser identificadas as dependências externas, suas versões, origem e condições de licença.
+
+6.4 Credenciais e assinatura. Não se exige divulgar chaves privadas, credenciais, dados pessoais, segredos de acesso, ferramentas genéricas ou componentes independentes cuja licença dispense essa entrega. Devem ser fornecidas configurações substituíveis e instruções para assinatura própria, quando necessária. A exclusão não autoriza ocultar código abrangido indispensável.
+
+6.5 Interação remota. Quem oferecer a terceiros funcionalidades do material por rede, API, serviço hospedado ou interface intermediária deve identificar a versão em operação e suas alterações. Durante a oferta, dará aos usuários acesso visível e gratuito à licença, aos avisos e ao código correspondente. A oferta pública exige acesso público. Entregar o resultado de trabalho independente não constitui, por si só, interação remota.
+
+6.6 Uso interno. Modificações privadas, cópias e redes de uso exclusivo do indivíduo ou de pessoal autorizado sob direção da mesma pessoa jurídica não exigem divulgação do código. Outra pessoa jurídica, ainda que do mesmo grupo, é considerada terceira para esse fim. A infraestrutura geral operada por conta do usuário, sem uso autônomo do material, segue o item 5.3.
+
+6.7 Reciprocidade. Ao distribuir ou oferecer externamente versão derivada, o Licenciado deve licenciar sob a EPIL-1.0 as modificações e demais elementos derivados sob seu controle. É vedada a separação artificial para evitar essa obrigação. Respeitam-se os itens 1.4 a 1.6. Se os termos aplicáveis forem incompatíveis, a combinação não poderá ser oferecida enquanto persistir o impedimento.
+
+6.8 Concessão direta. Cada Licenciante concede aos destinatários os direitos sobre sua parte. O distribuidor não pode sublicenciar em nome alheio ou mudar termos de terceiros. O destinatário em conformidade conserva os direitos regularmente recebidos, ainda que cesse a autorização do intermediário.
+
+6.9 Avisos de terceiros. O distribuidor deve entregar os textos de licença, créditos, avisos de direitos autorais e atribuições exigidos pelos componentes incluídos, inclusive dependências indiretas. Deve indicar modificações e fornecer ou oferecer o código-fonte conforme as exigências, os prazos e os formatos de cada licença. Quando os termos permitirem, os avisos podem ser reunidos em uma seção “Licenças de terceiros” acessível sem conexão no aplicativo.
+
+7. Autoria e identidade do projeto
+
+7.1 Atribuição. O Licenciado deve preservar os avisos pertinentes de autoria, titularidade, licenciamento e atribuição. Ao identificar alterações, não atribuirá sua autoria aos criadores do original. Nos limites dos direitos disponíveis, pode exibir os sinais já incorporados à cópia inalterada para uso, demonstração e redistribuição fiel, bem como indicar de forma verdadeira a origem e a compatibilidade.
+
+7.2 Versões modificadas. Quem oferecer versão modificada a terceiros sob esta licença deve usar nome e ícone próprios na apresentação ao usuário, manter os créditos e indicar com clareza a origem e a independência da versão. É vedado sugerir falsamente aprovação, autoria ou manutenção pelo Enquadra+ ou por órgão público. Não se concedem outros direitos sobre marcas, preservados os usos legais e as autorizações independentes.
+
+8. Contribuições voluntárias
+
+8.1 Envio para integração. Quem submeter intencionalmente contribuição para integrar o projeto, após conhecer esta licença, declara ter poderes para fazê-lo, identifica o material de terceiros e seus termos e autoriza a reprodução, os testes e a revisão para avaliação. Desde o envio, licencia sua parte ao projeto e aos destinatários sob a EPIL-1.0, salvo acordo expresso compatível com os direitos envolvidos.
+
+8.2 Titularidade da contribuição. O envio não transfere titularidade nem autoriza automaticamente a adoção de outros termos. Direitos adicionais exigem autorização específica de quem os detenha. Relatos de erros e sugestões, por si sós, não constituem submissão de código nem cessão de direitos.
+
+9. Descumprimento e restabelecimento
+
+9.1 Cessação. A autorização do infrator cessa de pleno direito quanto à parte afetada por infração relevante, como monetização vedada, omissão substancial de código ou atribuição exigidos ou falsa apresentação de origem. Falhas formais sem prejuízo relevante exigem correção, mas não causam por si sós a cessação. O infrator deve cessar a conduta imediatamente. Só permanecem autorizados os atos indispensáveis à correção, ressalvado o item 11.1.
+
+9.2 Primeira infração não deliberada. Na primeira infração relevante e não deliberada perante o respectivo Licenciante, a autorização se restabelece automaticamente na data da correção integral, se a conduta cessar de imediato e a correção ocorrer em até 30 dias corridos a partir do dia seguinte à ciência inequívoca. Esta pode resultar de notificação que identifique a versão, o fato e a condição violada ou de outro meio comprovável.
+
+9.3 Demais casos. Infração relevante deliberada, reincidência perante o mesmo Licenciante ou correção fora do prazo exigem autorização expressa dos titulares afetados para restabelecimento. Subsistem as responsabilidades anteriores, os direitos do item 6.8, a autoria, os direitos de terceiros e as demais condições que, por sua natureza, devam subsistir.
+
+10. Garantias e responsabilidade
+
+10.1 Caráter informativo. O Enquadra+ é uma iniciativa independente de consulta à legislação de trânsito, sem vínculo oficial ou chancela de órgão governamental. A consulta não substitui a conferência dos atos oficiais vigentes, a análise de sua aplicação ao caso ou a avaliação profissional exigível.
+
+10.2 Funcionamento. O material é oferecido no estado em que se encontra. Salvo obrigação legal ou compromisso expresso aplicável, não se promete adequação a finalidade específica, exatidão permanente, funcionamento ininterrupto, atualização ou manutenção contínua.
+
+10.3 Limites legais. A responsabilidade de cada parte será apurada conforme a legislação aplicável. Esta licença não exclui responsabilidade por dolo ou culpa grave, garantias obrigatórias, direitos do consumidor ou deveres legais de informação, assistência e reparação. Quando incidentes, permanecem exigíveis a indicação da validade técnica e os serviços previstos nos arts. 7º e 8º da Lei nº 9.609/1998.
+
+11. Aplicação da licença e disposições finais
+
+11.1 Direitos reservados. Os direitos não concedidos permanecem reservados. Nenhuma disposição limita atos permitidos diretamente por lei ou por autorização independente. Preservam-se, em especial, as hipóteses do art. 6º da Lei nº 9.609/1998, observados seus requisitos.
+
+11.2 Lei aplicável. A lei brasileira rege esta licença na medida admitida pelas regras de direito internacional privado aplicáveis. Respeitam-se as normas imperativas, a competência das autoridades e a proteção territorial dos direitos. A invalidade de uma disposição não afeta as demais que possam subsistir autonomamente, respeitada a finalidade da licença.
+
+11.3 Aviso de licenciamento. O aviso que acompanha cada versão deve identificar o Licenciante, diretamente ou por remissão aos avisos de titularidade, e indicar o canal de contato, a versão ou revisão do código e o alcance da EPIL-1.0. Pode delimitar arquivos, diretórios, conjuntos ou alterações, destacando as partes que seguem outros termos.
+
+11.4 Transição da Apache License 2.0. Na transição do projeto para a EPIL-1.0, o aviso deverá identificar, por commit ou referência equivalente, a última revisão da base publicada sob a Apache License 2.0 e a primeira que contenha material sob a EPIL-1.0. Em arquivos mistos, o aviso deve distinguir o conteúdo anterior dos acréscimos abrangidos. A referência não limita os direitos sobre outras versões ou trechos já licenciados. A alteração do arquivo de licença não tem efeito retroativo.
+
+11.5 Início da aplicação e idioma. A EPIL-1.0 aplica-se a cada material a partir da oferta expressa pelo respectivo Licenciante nos termos dos itens 1.2 e 11.3. Para versões derivadas e contribuições, observam-se também os itens 6 e 8. O texto em português é a versão de referência. Traduções informativas não modificam suas condições.

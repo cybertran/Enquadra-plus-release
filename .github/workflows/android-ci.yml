@@ -64,6 +64,12 @@ jobs:
         shell: bash
         run: python3 tools/release/verify-app-update-manifest.py
 
+      - name: Materialize exact Beta 1 R6 legal assets
+        run: python3 tools/ci/stage_legal_r6_for_android_lab.py
+
+      - name: Verify source documents
+        run: python3 tools/ci/verify_release_documents.py
+
       - name: Test, lint and build
         if: steps.detect.outputs.android == 'true'
         shell: bash
@@ -73,3 +79,13 @@ jobs:
             :app:testDebugUnitTest \
             :app:lintDebug \
             :app:assembleDebug
+
+      - name: Verify license notices in the debug APK
+        if: steps.detect.outputs.android == 'true'
+        shell: bash
+        run: python3 tools/licenses.py --apk app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Verify documents and fulltext in the debug APK
+        run: |
+          python3 tools/ci/verify_release_documents.py app/build/outputs/apk/debug/app-debug.apk
+          python3 tools/ci/verify_apk_fulltext.py app/build/outputs/apk/debug/app-debug.apk

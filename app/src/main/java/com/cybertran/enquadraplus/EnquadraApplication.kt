@@ -6,6 +6,7 @@ import com.cybertran.enquadraplus.data.AppContainer
 import com.cybertran.enquadraplus.data.update.SafeUpdateScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
@@ -15,13 +16,17 @@ class EnquadraApplication : Application() {
         private set
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var startupJob: Job
+
+    /** Await the real startup, without running a second import in parallel. */
+    internal suspend fun awaitStartup() = startupJob.join()
 
     override fun onCreate() {
         super.onCreate()
 
         container = AppContainer(this)
 
-        applicationScope.launch {
+        startupJob = applicationScope.launch {
             runStartupBootstrap(
                 importBundledData = container::importBundledDatasetIfNeeded,
                 scheduleUpdates = {

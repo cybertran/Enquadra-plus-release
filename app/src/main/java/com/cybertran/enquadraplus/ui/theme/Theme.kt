@@ -7,21 +7,21 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val AdministrativeNavy = Color(0xFF1F3A5F)
+private val AdministrativeNavy = Color(0xFF203B61)
 private val AdministrativeNavyDark = Color(0xFF17324D)
 private val AdministrativeBlueGray = Color(0xFF4E6378)
 private val AdministrativeSlate = Color(0xFF5B6B7A)
 
-private val AppBackground = Color(0xFFF4F6F8)
+private val AppBackground = Color(0xFFF5F7FA)
 private val AppSurface = Color(0xFFFFFFFF)
-private val AppSurfaceVariant = Color(0xFFE9EEF3)
+private val AppSurfaceVariant = Color(0xFFEDF1F6)
 private val AppPrimaryContainer = Color(0xFFDCE8F2)
 private val AppSecondaryContainer = Color(0xFFE2E8EF)
 private val AppTertiaryContainer = Color(0xFFE6EBF0)
 
-private val Ink = Color(0xFF1C2430)
-private val MutedInk = Color(0xFF5E6B78)
-private val Outline = Color(0xFFA9B4C0)
+private val Ink = Color(0xFF182A42)
+private val MutedInk = Color(0xFF5C6B7A)
+private val Outline = Color(0xFF8393A5)
 private val OutlineVariant = Color(0xFFD4DCE4)
 
 private val LightColors = lightColorScheme(
@@ -118,13 +118,24 @@ private val DarkColors = darkColorScheme(
     onErrorContainer = Color(0xFFFFDAD6),
 )
 
+enum class AppThemePreference {
+    SYSTEM,
+    LIGHT,
+    DARK,
+}
+
 @Composable
 fun EnquadraTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    preference: AppThemePreference = AppThemePreference.SYSTEM,
     content: @Composable () -> Unit,
 ) {
+    val useDarkColors = when (preference) {
+        AppThemePreference.SYSTEM -> isSystemInDarkTheme()
+        AppThemePreference.LIGHT -> false
+        AppThemePreference.DARK -> true
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = if (useDarkColors) DarkColors else LightColors,
         content = content,
     )
 }

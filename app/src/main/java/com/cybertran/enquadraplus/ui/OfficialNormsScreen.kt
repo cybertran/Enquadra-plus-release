@@ -13,6 +13,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -93,6 +94,7 @@ fun OfficialNormsScreen(
 
     var query by rememberSaveable { mutableStateOf("") }
     var selectedType by rememberSaveable { mutableStateOf(NormType.ALL) }
+    var showAdditionalLibrary by rememberSaveable { mutableStateOf(false) }
     val uriHandler = LocalUriHandler.current
 
     val normalized = query.trim().lowercase()
@@ -204,6 +206,20 @@ fun OfficialNormsScreen(
                     description = "Resoluções e Deliberações CONTRAN e Portarias SENATRAN com metadados e texto integral pesquisável offline quando extraível da fonte oficial.",
                     source = "Ministério dos Transportes • fontes oficiais",
                 )
+            }
+        }
+
+        if (selectedType == NormType.ALL && normalized.isBlank()) {
+            item {
+                OutlinedButton(
+                    onClick = { showAdditionalLibrary = !showAdditionalLibrary },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(if (showAdditionalLibrary) "Ocultar biblioteca complementar" else "Biblioteca jurídica complementar")
+                }
+            }
+            if (showAdditionalLibrary) {
+                item { OfficialLibraryReferencesSection() }
             }
         }
 
@@ -574,6 +590,9 @@ private fun NormativeActDetailScreen(
 ) {
     val uriHandler = LocalUriHandler.current
 
+    val transitionWarning = act.vistoriaTransitionWarning()
+    val dou = act.auditedDouPublication()
+
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -633,6 +652,32 @@ private fun NormativeActDetailScreen(
             }
         }
 
+        if (transitionWarning != null) {
+            item {
+                SelectionContainer {
+                    Text(
+                        text = transitionWarning,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item {
+                OfficialLinkText(
+                    text = "Ver regra transitória no art. 72 da Resolução 1.032/2026",
+                    onClick = {
+                        onOpenPdf(
+                            OfficialPdfRequest(
+                                url = VISTORIA_RESOLUTION_1032_SOURCE,
+                                title = "Resolução CONTRAN 1.032/2026 — art. 72",
+                                initialPageIndex = 24,
+                            ),
+                        )
+                    },
+                )
+            }
+        }
+
         act.fullText?.takeIf { it.isNotBlank() }?.let { fullText ->
             val displayedText = fullText.take(FULL_TEXT_DISPLAY_LIMIT)
             val wasTruncated = displayedText.length < fullText.length
@@ -672,26 +717,44 @@ private fun NormativeActDetailScreen(
             )
         }
 
-        item {
-            OfficialLinkText(
-                text = if (act.officialUrl.isDirectPdfUrl()) {
-                    "Abrir PDF oficial no app"
-                } else {
-                    "Abrir documento oficial"
-                },
-                onClick = {
-                    if (act.officialUrl.isDirectPdfUrl()) {
-                        onOpenPdf(
-                            OfficialPdfRequest(
-                                url = act.officialUrl,
-                                title = act.displayTitle,
-                            ),
-                        )
+        if (dou != null) {
+            item {
+                OfficialLinkText(
+                    text = "Abrir publicação oficial do DOU no app",
+                    onClick = {
+                        onOpenPdf(OfficialPdfRequest(dou.pdfUrl, act.displayTitle + " — DOU"))
+                    },
+                )
+            }
+            item {
+                OfficialLinkText(
+                    text = "Consultar página original no DOU",
+                    onClick = { uriHandler.openUri(dou.gazetteUrl) },
+                )
+            }
+        } else {
+            item {
+                OfficialLinkText(
+                    text = if (act.officialUrl.officialPdfViewerLandingUrl() != null) {
+                        "Abrir PDF oficial no app"
                     } else {
-                        uriHandler.openUri(act.officialUrl)
-                    }
-                },
-            )
+                        "Abrir documento oficial"
+                    },
+                    onClick = {
+                        if (act.officialUrl.officialPdfViewerLandingUrl() != null) {
+                            onOpenPdf(
+                                OfficialPdfRequest(
+                                    url = act.officialUrl.officialPdfViewerLandingUrl() ?: act.officialUrl,
+                                    title = act.displayTitle,
+                                ),
+                            )
+                        } else {
+                            uriHandler.openUri(act.officialUrl)
+                        }
+                    },
+                )
+            }
+
         }
 
         if (act.sourcePageUrl != act.officialUrl) {
@@ -704,9 +767,6 @@ private fun NormativeActDetailScreen(
         }
     }
 }
-
-private fun String.isDirectPdfUrl(): Boolean =
-    substringBefore('?').endsWith(".pdf", ignoreCase = true)
 
 @Composable
 private fun BackText(onClick: () -> Unit) {

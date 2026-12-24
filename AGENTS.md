@@ -144,3 +144,9 @@ foram realizadas.
 ## Baseline de segurança
 Este projeto segue a baseline canônica v1.1 de `cybertran/Dev-references`. Antes de alterar autenticação, autorização, APIs, banco, arquivos, rede, criptografia, segredos, permissões, dependências, armazenamento privado ou dados sensíveis, leia `SECURITY_BASELINE.md`, `SECURITY_PROFILE.yml` e `SECURITY_CHECKLIST.md`; trabalhe fora da principal; trate código de IA como não confiável até validação; execute testes/build/lint/scans disponíveis; faça revisão adversarial; não enfraqueça controles para passar testes; e reporte verificações executadas, não executadas e riscos residuais. Vulnerabilidades críticas ou altas conhecidas sem mitigação bloqueiam release.
 <!-- SECURITY-BASELINE:END -->
+
+## Licenciamento do aplicativo
+
+Antes de propor alterações, consulte `LICENSE`, `LICENSING.md` e `docs/LICENSE_CHECKS.md`. O desenvolvimento novo é de código-fonte disponível sob a EPIL-1.0. Preserve o uso profissional remunerado, a gratuidade integral, a consulta offline e a colaboração. Não introduza planos pagos, publicidade, captação vinculada, monetização de dados ou de acesso. Não descreva a EPIL como software livre ou open source.
+
+Preserve o histórico Apache-2.0, os textos oficiais e as licenças de terceiros. Em arquivos mistos identifique a alteração e confira sua origem. Mantenha os avisos offline, a fonte da versão distribuída e a documentação em sincronia. A mudança de política não autoriza trocar tags, alterar manifestos aprovados, assinar ou publicar versões.

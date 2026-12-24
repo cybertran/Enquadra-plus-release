@@ -17,6 +17,28 @@ class OfficialSourcePolicyTest {
     }
 
     @Test
+    fun ctbRetryUsesOnlyTheSameDocumentOnTwoAuthorizedPlanaltoHosts() {
+        val primary = OfficialSourcePolicy.ctbSource()
+        val urls = OfficialSourcePolicy.retryUrls(primary)
+        assertEquals(
+            listOf(
+                OfficialSourcePolicy.CTB_URL,
+                "https://planalto.gov.br/ccivil_03/leis/l9503compilado.htm",
+            ),
+            urls,
+        )
+        urls.forEach { url ->
+            OfficialSourcePolicy.validate(url, OfficialSourceKind.CTB_HTML)
+        }
+    }
+
+    @Test
+    fun otherNormativeSourcesNeverTryAlternateHosts() {
+        val source = OfficialSourcePolicy.normativeSources(2026).first()
+        assertEquals(listOf(source.url), OfficialSourcePolicy.retryUrls(source))
+    }
+
+    @Test
     fun rejectsHttpAndLookalikeHosts() {
         assertThrows(IllegalArgumentException::class.java) {
             OfficialSourcePolicy.validate(

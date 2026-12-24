@@ -1,0 +1,25 @@
+Enquadra+ • Avisos de distribuição
+
+Projeto mantido por Cybertran (@cybertran)
+https://github.com/cybertran/Enquadra-plus-release
+
+Os novos acréscimos próprios identificados sob a EPIL-1.0 seguem o texto disponível em Sobre. Os arquivos modificados nesta transição incorporam avisos, a leitura offline e a preservação de recursos de licença. Código anterior sob Apache 2.0 mantém essa licença. O uso profissional remunerado é permitido. Os textos de atos oficiais não são exclusivos do aplicativo.
+
+Base pública anterior à transição
+d9faedafaf2142a546b99df6b155bfc791d740b1
+
+Primeira revisão pública da EPIL-1.0
+379407fd6bb193213c2f0fdaf6749823a52bbf6b
+
+AndroidX, incluindo Compose, Material 3, Room e WorkManager
+The Android Open Source Project e respectivos colaboradores. Apache License 2.0.
+https://github.com/androidx/androidx
+
+jsoup • Jonathan Hedley
+Licença MIT. https://jsoup.org/license
+
+Desugaring • componentes de desugar_jdk_libs
+GPL versão 2 com Classpath Exception nos arquivos designados pelos respectivos titulares. A exceção se aplica apenas onde indicada.
+https://github.com/google/desugar_jdk_libs
+
+Os textos abaixo acompanham os respectivos componentes. Os direitos sobre cada componente permanecem regidos por sua própria licença.
