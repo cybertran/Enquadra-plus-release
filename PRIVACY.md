@@ -1,79 +1,123 @@
 Política de Privacidade do Enquadra+
 
-Última atualização: 23 de dezembro de 2026
+Última atualização: 24 de dezembro de 2026
 
-1. Sobre esta política
+A identificação do controlador está disponível na página Identificação e contato (https://enquadramais.com.br/responsavel.html).
 
-Esta política explica como são tratados os dados de quem utiliza o Enquadra+ no Android ou visita o site enquadramais.com.br. A identificação do controlador, mantenedor independente responsável pelo tratamento de dados de suporte e administração do site, está disponível na página Identificação e contato (https://enquadramais.com.br/responsavel.html). O canal de privacidade é privacidade@enquadramais.com.br.
+Política de Privacidade do site
 
-O Enquadra+ é gratuito e independente. Não pertence a órgãos públicos, não possui convênios com eles e não é um sistema oficial de autuação.
+Você pode consultar o site e testar a busca sem criar uma conta. A demonstração funciona no navegador. O texto digitado na pesquisa não é enviado ao Enquadra+.
 
-2. Uso do aplicativo
+1. Quem responde pelos dados
 
-Não é necessário criar uma conta para utilizar o Enquadra+. As consultas à legislação, aos enquadramentos e às ferramentas disponíveis offline não dependem do envio de dados ao desenvolvedor. Favoritos, anotações, histórico de consultas e preferências ficam armazenados no próprio aparelho.
+O mantenedor independente do Enquadra+, identificado na página Identificação e contato, é o controlador dos dados que o projeto trata para administrar o site enquadramais.com.br e atender aos visitantes. Para assuntos de privacidade, escreva para privacidade@enquadramais.com.br.
 
-Essas informações podem ser excluídas pelos recursos disponíveis na versão instalada ou pela limpeza dos dados do aplicativo nas configurações do Android. A exclusão não alcança informações que o usuário tenha copiado ou compartilhado por outros meios.
+Esta política abrange o site, inclusive o endereço com “www”. O aplicativo Android tem política própria. A visita ao site e a leitura desta política não autorizam o uso dos seus dados para outras finalidades.
 
-O assistente de AIT auxilia na elaboração de textos. Ao copiar um texto para outro aplicativo, o usuário passa a utilizar os recursos de armazenamento e compartilhamento do Android e do aplicativo de destino. Evite inserir informações pessoais desnecessárias ou sigilosas. No uso profissional, devem ser respeitadas as normas do órgão responsável pela fiscalização.
+2. O que ocorre durante a visita
 
-3. Acesso à internet
+Entrega e proteção das páginas. O navegador envia requisições à infraestrutura da Cloudflare, que hospeda e protege o site. A empresa pode processar o endereço IP, a data e a hora, a página ou o arquivo solicitado, informações do navegador e sinais de segurança. Esses dados permitem entregar o conteúdo, detectar falhas e conter tráfego abusivo.
 
-Embora a maior parte do Enquadra+ funcione offline, a conexão com a internet é utilizada para conferir atualizações do aplicativo e da legislação, consultar fontes públicas e abrir documentos e referências externas. Algumas verificações podem ocorrer periodicamente. O GitHub é o canal utilizado para distribuição e informações sobre novas versões.
+Busca e cookies. A demonstração usa exemplos locais. O projeto não usa ferramentas de rastreamento de visitantes, não exibe publicidade, não vende dados pessoais e não cria perfis comerciais. A Cloudflare pode usar cookies técnicos para verificar uma conexão ou conter ataques. Bloqueá-los no navegador pode impedir a conclusão de uma verificação de segurança.
 
-Nessas conexões, os serviços acessados podem receber o endereço IP, a data e os dados técnicos necessários à comunicação. O aplicativo não envia favoritos, anotações ou histórico de consultas nessas requisições. Não possui anúncios nem ferramentas próprias de rastreamento de usuários.
+Download e colaboração. O botão de download leva ao GitHub, que recebe a solicitação do arquivo e dados técnicos da conexão. Se você publicar uma contribuição ou um relato em área pública, seu perfil e o conteúdo poderão ficar visíveis. Use o e-mail para tratar de dados pessoais. Uma visita ao site não cria uma conta no GitHub.
 
-4. Sugestões, relatos de erros e atendimento
+3. Quando você escreve ao projeto
 
-O envio de feedback é voluntário e ocorre por meio de um formulário do Google Forms. O mantenedor recebe a mensagem enviada e, se informado pelo usuário, o endereço de e-mail para contato. A coleta automática de endereços de e-mail está desativada e o acesso administrativo às respostas é restrito ao mantenedor.
+Os endereços institucionais privacidade@enquadramais.com.br, contato@enquadramais.com.br e suporte@enquadramais.com.br são encaminhados pela Cloudflare ao Gmail. O mantenedor recebe pelo Gmail o endereço do remetente, a mensagem, os anexos e os dados de envio. Usa essas informações para responder, investigar o problema descrito ou atender ao pedido de privacidade. Ao relatar um erro, indique a página e o que aconteceu. Evite anexar documentos, placas, imagens de pessoas ou dados de ocorrências.
 
-Em versões anteriores do Enquadra+, a abertura do formulário pode transmitir um código aleatório que identifica a instalação, a versão do aplicativo e o número de compilação. Essas informações são incluídas no endereço de abertura do formulário. O usuário pode apagar o conteúdo do campo de diagnóstico antes de enviar a resposta, mas isso não desfaz o que já foi transmitido ao abrir o formulário.
+Exemplo de relato. Se um link de download falhar, bastam o endereço da página, a hora aproximada e a mensagem de erro. Antes de enviar uma captura de tela, oculte abas, notificações e outros dados que não ajudem a entender o problema.
 
-Nas versões que permitem escolher previamente o envio do diagnóstico, a opção vem desmarcada. Quando autorizada, a inclusão pode abranger a versão, o número de compilação e, conforme a versão instalada, o identificador aleatório da instalação. Sem autorização, esses dados não integram o endereço.
+4. Por que o projeto usa esses dados
 
-Para suporte técnico, escreva para suporte@enquadramais.com.br. Para contato geral, use contato@enquadramais.com.br. Não é necessário fornecer feedback nem dados de contato para utilizar o aplicativo. Não envie placas, documentos, dados de pessoas fiscalizadas ou informações sigilosas.
+O projeto se apoia no legítimo interesse para manter o site acessível e seguro, identificar falhas e responder a contatos voluntários, apenas na medida necessária e respeitando os direitos do visitante. Para atender a deveres legais ou regulatórios e exercer direitos em processos, utiliza as bases correspondentes da LGPD, nos termos do art. 7º, II, VI e IX e do art. 10.
 
-5. Privacidade no site
+5. Conservação e segurança
 
-O site enquadramais.com.br é informativo, não exige cadastro e não exibe publicidade. A demonstração do aplicativo funciona no próprio navegador. Não há ferramentas de rastreamento de visitantes instaladas pelo projeto.
+O site usa HTTPS, carrega as fontes tipográficas no próprio domínio e restringe conexões da página com serviços externos. O acesso às mensagens de atendimento é restrito. O mantenedor guarda os e-mails pelo tempo necessário para responder e acompanhar a solicitação. Depois, elimina o que não precisa manter por obrigação legal ou para o exercício regular de direitos.
 
-A hospedagem e a proteção do site são fornecidas pela Cloudflare. Para entregar as páginas e proteger o serviço contra acessos abusivos, essa empresa pode tratar informações como endereço IP, horário de acesso, navegador e requisições. Também pode utilizar cookies necessários ao funcionamento e à segurança do site. O Enquadra+ não utiliza cookies para publicidade ou criação de perfis de visitantes.
+Os prestadores podem conservar registros técnicos pelos prazos aplicáveis a cada serviço. Uma discussão pública no GitHub pode permanecer disponível depois do encerramento do atendimento. Apagar o histórico do navegador não remove esses registros.
 
-6. Por que esses dados são utilizados
+6. Tratamento fora do Brasil
 
-As mensagens recebidas são utilizadas para prestar atendimento, corrigir problemas e melhorar o Enquadra+. O tratamento necessário ao suporte e à segurança do site é realizado com base no legítimo interesse, respeitados os direitos dos usuários e a necessidade de cada operação. Nas versões com opção prévia, o diagnóstico é incluído somente com o consentimento do usuário, que pode deixar de enviá-lo nas próximas mensagens. Quando necessário, o tratamento também pode ocorrer para cumprir uma obrigação legal ou atender ao exercício de direitos.
+A entrega das páginas pela Cloudflare, os downloads pelo GitHub e o encaminhamento e a troca de e-mails pela Cloudflare e pelo Google podem envolver processamento fora do Brasil, inclusive nos Estados Unidos. A comunicação ocorre pela internet durante o acesso ou atendimento. O armazenamento segue as finalidades e os períodos indicados acima.
 
-O Enquadra+ não vende dados pessoais nem utiliza as informações recebidas para publicidade.
+O mantenedor responde pelas finalidades e pelos meios de tratamento que define. Os prestadores também respondem pelos tratamentos que realizam para fins próprios. Você pode pedir informações sobre destinos, proteção dos dados e garantias das transferências internacionais do projeto, inclusive cópia das cláusulas aplicáveis. A visita não equivale a consentimento para transferência internacional.
 
-7. Conservação e proteção das informações
+7. Como exercer seus direitos
 
-As informações armazenadas no aparelho permanecem sob controle do usuário até que sejam excluídas. As respostas recebidas pelo Google Forms são eliminadas por uma rotina automática diária ao completarem 12 meses. As mensagens de e-mail são mantidas apenas pelo tempo necessário ao atendimento e acompanhamento da solicitação. Em ambos os casos, poderão ser conservadas informações cuja guarda seja exigida por lei ou necessária ao exercício regular de direitos.
+Escreva gratuitamente para privacidade@enquadramais.com.br. Informe a data aproximada e o tipo de contato. Só pediremos o necessário para localizar os dados e confirmar sua identidade.
 
-Os prestadores de serviços podem manter registros técnicos pelos prazos previstos em suas próprias condições. A limpeza dos dados do aplicativo não exclui mensagens já enviadas ao projeto ou registros mantidos por terceiros.
+Você pode solicitar confirmação do tratamento, acesso, correção, informação sobre compartilhamento e, quando cabível, portabilidade, anonimização, bloqueio, eliminação, oposição, revogação de consentimento e revisão de decisões exclusivamente automatizadas. Pode perguntar sobre a recusa de consentimento e suas consequências e recorrer à ANPD.
 
-O projeto utiliza conexões HTTPS, armazenamento privado no dispositivo e acesso restrito aos dados de suporte. Essas medidas visam reduzir o risco de acesso indevido; nenhum serviço conectado à internet está livre de riscos.
+Para confirmar o tratamento ou obter acesso, a regra é resposta simplificada imediata ou declaração completa em até 15 dias do pedido, ressalvados prazos legais específicos. O site indicará a data de cada revisão desta política.
 
-8. Serviços de terceiros
+Política de Privacidade do aplicativo
 
-O Google Forms e o Gmail são utilizados para receber mensagens e prestar atendimento. O Google Apps Script é utilizado para a eliminação programada das respostas. A Cloudflare fornece hospedagem e proteção do site, e o GitHub é utilizado para disponibilizar o aplicativo e suas atualizações.
+Você pode consultar as bases instaladas sem conexão e sem criar conta. O Enquadra+ não envia ao mantenedor seu histórico de consultas, seus favoritos ou suas anotações durante o uso dessas funções.
 
-Esses serviços possuem infraestrutura em diferentes países, inclusive nos Estados Unidos. Por isso, dados necessários ao funcionamento dos serviços ou enviados pelo usuário podem ser processados fora do Brasil. Os registros locais de consultas e anotações não são enviados a esses fornecedores pelo Enquadra+.
+1. Responsável e alcance
 
-Ao acessar serviços externos, também se aplicam as respectivas políticas de privacidade:
+O mantenedor independente do Enquadra+, identificado na página Identificação e contato, é o controlador dos dados que o projeto trata para prestar suporte, analisar relatos técnicos e atender a pedidos de privacidade. O canal de privacidade é privacidade@enquadramais.com.br.
 
-https://policies.google.com/privacy?hl=pt-BR
+Esta política descreve a Beta 1 (0.3.0-beta.1) e identifica os controles disponíveis apenas em versões que os exibam. A política do site se aplica quando você acessa enquadramais.com.br.
 
-https://www.cloudflare.com/privacypolicy/
+2. O que fica no aparelho
 
-https://docs.github.com/pt/site-policy/privacy-policies/github-general-privacy-statement
+Consultas e preferências. O aplicativo armazena suas preferências no aparelho e mantém favoritos, anotações e histórico de fichas consultadas, com códigos e datas, em um banco privado separado das bases de legislação. O app instrui o Android a excluir esse banco das cópias de segurança e da migração entre aparelhos.
 
-As operações de transferência internacional de dados sob responsabilidade do projeto estão sujeitas às condições previstas na LGPD. Informações sobre o compartilhamento, os destinos e as garantias aplicáveis podem ser solicitadas pelo canal de privacidade. A leitura desta política não é, por si só, consentimento para transferir dados pessoais ao exterior.
+Assistente de auto de infração de trânsito (AIT). O texto é elaborado no aparelho. Na Beta 1, o Android pode restaurar campos ao recriar a tela. O assistente não cria um arquivo de autuações no projeto. Ao tocar em copiar, o texto vai para a área de transferência do sistema. Teclados e aplicativos em que você colar o conteúdo podem tratá-lo segundo suas próprias regras.
 
-9. Seus direitos
+Evite inserir dados de pessoas fiscalizadas ou informações sigilosas. No uso institucional, siga as regras do órgão responsável sobre finalidade, necessidade, acesso e guarda. A licença do aplicativo, por si só, não autoriza o tratamento de dados de terceiros.
 
-De acordo com a Lei Geral de Proteção de Dados Pessoais (Lei nº 13.709/2018), você pode solicitar informações sobre o tratamento de seus dados, confirmar se há dados seus em poder do projeto, acessá-los ou corrigi-los, saber com quem foram compartilhados e pedir a anonimização, o bloqueio ou a eliminação de dados excessivos ou tratados irregularmente. Pode ainda solicitar portabilidade, revogar consentimento, pedir a eliminação dos dados tratados com consentimento, observadas as exceções legais, conhecer as consequências de não consentir, opor-se ao tratamento nas situações previstas em lei e solicitar a revisão de decisões exclusivamente automatizadas, quando aplicável.
+3. Como apagar informações locais
 
-Para exercer seus direitos, escreva para privacidade@enquadramais.com.br. As informações solicitadas para identificar a mensagem e confirmar a titularidade serão limitadas ao necessário. As solicitações serão atendidas nos prazos previstos na legislação. Você também pode recorrer à Autoridade Nacional de Proteção de Dados (ANPD).
+Use as opções da sua versão ou abra as configurações do Android, selecione Enquadra+ e limpe o armazenamento. A limpeza completa também pode apagar preferências e conteúdo baixado. O mantenedor não tem acesso remoto para fazer isso por você. Antes de limpar o armazenamento, considere que anotações locais podem ser perdidas em definitivo.
 
-10. Alterações desta política
+Se houver controles de histórico, desativar o registro impede novas entradas. Para remover as anteriores, use “Limpar histórico”. A opção “Excluir dados de uso locais”, quando presente, também remove favoritos, anotações e o identificador de feedback. Nenhuma dessas ações apaga cópias externas ou mensagens já enviadas.
 
-Esta política poderá ser atualizada quando houver mudanças no aplicativo, no site ou na forma de tratamento dos dados. A versão vigente e sua data de atualização estarão disponíveis em enquadramais.com.br.
+4. Quando o aplicativo usa a internet
+
+O Enquadra+ pode consultar periodicamente fontes oficiais para verificar atualizações das bases de trânsito. Ao abrir documentos ou referências, o aparelho pode se conectar ao Planalto, a portais gov.br e a outras fontes públicas. A verificação manual de versão e o download do instalador utilizam o GitHub.
+
+Os serviços acessados podem receber seu IP, data e hora, endereço solicitado e informações técnicas de conexão. O endereço pode indicar qual documento foi aberto. Essas consultas não incluem o identificador de feedback. Você pode desativar os alertas de atualização nas configurações do Android.
+
+5. O que acontece ao abrir o formulário
+
+Enviar uma sugestão ou relatar um erro é opcional. O formulário externo usa o Google Forms. O diagnóstico técnico ajuda a relacionar relatos da mesma instalação e a identificar a versão afetada. O código aleatório da instalação, chamado UUID, pode vincular relatos entre si, mesmo sem nome ou e-mail. Ele é independente do IMEI e do identificador de publicidade do aparelho.
+
+Na Beta 1, ao abrir o formulário pela tela “Sobre”, o aplicativo inclui no endereço enviado ao Google o UUID, a versão e o número da compilação. A transmissão ocorre antes de você enviar a resposta. O endereço pode ficar no histórico do navegador. Apagar o campo ou fechar a página não desfaz essa transmissão.
+
+Na versão com a opção “Incluir diagnóstico técnico (UUID aleatório da instalação e versão)”, ela começa desmarcada. Nessa modalidade, o formulário abre sem os dados de diagnóstico enquanto você não marcar a opção. Se marcar, o aplicativo envia ao Google, já na abertura, o UUID, a versão e o número da compilação.
+
+6. Como falar com o projeto sem usar o formulário
+
+Envie uma mensagem para suporte@enquadramais.com.br. O e-mail informa o endereço do remetente, mas não acrescenta automaticamente o código de instalação. Para contato geral, use contato@enquadramais.com.br. Os endereços institucionais são encaminhados pela Cloudflare ao Gmail. A tela “Sobre” indica o endereço de suporte.
+
+No formulário, o projeto recebe as respostas enviadas e o e-mail se você o informar. Para relatar falhas, descreva os passos e a versão. Não inclua placas, nomes, documentos, fotos de ocorrências ou dados sigilosos.
+
+Para localizar uma resposta já enviada, informe por e-mail a data aproximada e uma breve descrição. Sem um meio de relacionar o relato a você, pode não ser possível identificá-lo com segurança.
+
+7. Finalidades e bases legais
+
+O projeto se apoia no legítimo interesse para responder a mensagens, investigar falhas e proteger o serviço, limitado aos dados necessários e respeitados os direitos do usuário. Na Beta 1, isso inclui relacionar relatos técnicos da mesma instalação. A abertura do formulário não equivale a consentimento.
+
+Nas versões com escolha prévia, a inclusão do diagnóstico depende do seu consentimento. Recusar não impede o uso do aplicativo ou do formulário. Você pode revogar a autorização por e-mail e pedir a exclusão do que foi recebido, observadas as exceções legais.
+
+Também tratamos dados para cumprir obrigações legais ou regulatórias e exercer direitos em processos, quando necessário. Aplicam-se os arts. 7º, I, II, VI e IX, e 10 da LGPD. O Enquadra+ não vende dados, não exibe anúncios e não cria perfis comerciais.
+
+8. Prazos e proteção
+
+O acesso às respostas é restrito ao mantenedor. O prazo de guarda das respostas no Google Forms é de 12 meses a partir do envio, com exclusão programada diariamente pelo Google Apps Script. E-mails ficam guardados pelo tempo necessário ao atendimento e acompanhamento. Podem ser preservados os dados exigidos por lei ou necessários ao exercício regular de direitos.
+
+Dados locais permanecem até a exclusão no aparelho. O identificador fica fora do backup do aplicativo. O projeto usa HTTPS e não mantém uma conta central com suas consultas.
+
+9. Serviços no exterior
+
+Google, GitHub e Cloudflare podem processar dados nos Estados Unidos e em outros países. Isso depende do serviço ou canal usado. Os dados trafegam pela internet durante a consulta, o download ou o atendimento e ficam armazenados pelos períodos descritos no item 8. Cada prestador pode conservar registros técnicos conforme suas próprias regras.
+
+O mantenedor responde pelas finalidades e pelos meios de tratamento que define. Você pode pedir informações sobre os destinos e as garantias aplicáveis, inclusive cópia das cláusulas de transferência aplicáveis. A leitura desta política não constitui consentimento para transferências internacionais.
+
+10. Seus direitos
+
+Escreva gratuitamente para privacidade@enquadramais.com.br. Indique o canal e a data aproximada do contato. Pediremos apenas o necessário para localizar o registro e confirmar sua identidade. Você pode pedir confirmação do tratamento, acesso, correção, informação sobre compartilhamento e, quando cabível, portabilidade, anonimização, bloqueio, eliminação, oposição ou revisão de decisões exclusivamente automatizadas. Pode pedir informações sobre a recusa de consentimento e suas consequências e recorrer à ANPD. Confirmação e acesso seguem a regra de resposta simplificada imediata ou declaração completa em até 15 dias, ressalvados prazos legais específicos. Cada revisão indicará a data da mudança.
