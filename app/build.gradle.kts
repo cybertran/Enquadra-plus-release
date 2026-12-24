@@ -13,9 +13,9 @@ android {
         applicationId = "com.cybertran.enquadraplus"
         minSdk = 24
         targetSdk = 37
-        // Public release candidate v0.3.0-beta.1
-        versionCode = 17
-        versionName = "0.3.0-beta.1"
+        // Release candidate v0.3.0-beta.2
+        versionCode = 18
+        versionName = "0.3.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -50,6 +50,16 @@ android {
             isMinifyEnabled = false
             signingConfig = signingConfigs.findByName("release")
         }
+        create("lab") {
+            // Install independently beside the official signed app.
+            // Uses disposable Android debug signing, NEVER the release keystore.
+            initWith(getByName("release"))
+            applicationIdSuffix = ".lab"
+            versionNameSuffix = "-lab"
+            isDebuggable = false
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
     }
 
     buildFeatures {
@@ -64,7 +74,6 @@ android {
 
     packaging {
         resources {
-            // Enquadra+ 2026-12-23: preserve os textos de licença, mesmo duplicados.
             merges += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
@@ -98,6 +107,9 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     implementation("org.jsoup:jsoup:1.23.2")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("junit:junit:4.13.2")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

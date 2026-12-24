@@ -1,5 +1,6 @@
 package com.cybertran.enquadraplus.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +25,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
@@ -49,14 +51,21 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.cybertran.enquadraplus.R
+import com.cybertran.enquadraplus.ui.theme.AppThemePreference
 import com.cybertran.enquadraplus.data.update.DatasetUpdateState
 import com.cybertran.enquadraplus.data.update.UpdateStatus
 import com.cybertran.enquadraplus.domain.model.InfractionClassification
@@ -75,16 +84,21 @@ import kotlinx.coroutines.launch
 
 private enum class TopDestination(
     val label: String,
-    val symbol: String,
+    val iconRes: Int,
 ) {
-    HOME("Início", "⌂"),
-    INFRACTIONS("Infrações", "⌕"),
-    NORMS("Normas", "§"),
-    TOOLS("Ferramentas", "⚒"),
+    HOME("Início", R.drawable.ic_nav_home),
+    INFRACTIONS("Infrações", R.drawable.ic_nav_search),
+    NORMS("Normas", R.drawable.ic_nav_book),
+    TOOLS("Ferramentas", R.drawable.ic_nav_tools),
 }
 
 private enum class ToolDestination(val title: String) {
     ALCOHOL("Fiscalização de alcoolemia"),
+    VEHICLE_INSPECTION("Fiscalização por veículo"),
+    COMPLEMENTARY_REFERENCES("Consultas complementares"),
+    GUIDED_INSPECTIONS("Fiscalização guiada complementar"),
+    TOM("Códigos TOM"),
+    COMPASS("Bússola"),
     CNH("CNH e habilitação"),
     EQUIPMENT("Equipamentos obrigatórios"),
     TOW_HITCH("Engate"),
@@ -110,10 +124,18 @@ private enum class SecondaryDestination(
 @Composable
 fun EnquadraApp(
     infractionsViewModel: InfractionsViewModel = viewModel(),
+    themePreference: AppThemePreference = AppThemePreference.SYSTEM,
+    onThemePreferenceChange: (AppThemePreference) -> Unit = {},
 ) {
     var destination by rememberSaveable { mutableStateOf(TopDestination.HOME) }
     var focusInfractionSearch by rememberSaveable { mutableStateOf(false) }
     var toolDestination by rememberSaveable { mutableStateOf<ToolDestination?>(null) }
+    var selectedEquipmentVehicleId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedComplementaryTopicId by rememberSaveable { mutableStateOf<String?>(null) }
+    var selectedGuidedFlowId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returningToComplementary by rememberSaveable { mutableStateOf(false) }
+    var selectedInspectionVehicleId by rememberSaveable { mutableStateOf<String?>(null) }
+    var returningToVehicleInspection by rememberSaveable { mutableStateOf(false) }
     var secondaryDestination by rememberSaveable {
         mutableStateOf<SecondaryDestination?>(null)
     }
@@ -134,6 +156,46 @@ fun EnquadraApp(
             selected == null &&
             toolDestination == null &&
             secondaryDestination == null
+
+    // The system Back button/gesture and the toolbar arrow must follow
+    // the same secondary-screen stack, including the vehicle-first flow.
+    val navigateBack: () -> Unit = {
+        when {
+            pdfRequest != null -> pdfRequest = null
+            aitAssistantInfraction != null -> aitAssistantInfraction = null
+            selected != null -> infractionsViewModel.closeDetail()
+            toolDestination == ToolDestination.EQUIPMENT &&
+                returningToVehicleInspection -> {
+                toolDestination = ToolDestination.VEHICLE_INSPECTION
+                returningToVehicleInspection = false
+            }
+            toolDestination == ToolDestination.CNH &&
+                returningToVehicleInspection -> {
+                toolDestination = ToolDestination.VEHICLE_INSPECTION
+                returningToVehicleInspection = false
+            }
+            toolDestination == ToolDestination.GUIDED_INSPECTIONS &&
+                selectedGuidedFlowId != null -> {
+                selectedGuidedFlowId = null
+            }
+            toolDestination in setOf(
+                ToolDestination.GUIDED_INSPECTIONS, ToolDestination.TOM,
+            ) && returningToComplementary -> {
+                toolDestination = ToolDestination.COMPLEMENTARY_REFERENCES
+                returningToComplementary = false
+            }
+            toolDestination == ToolDestination.COMPLEMENTARY_REFERENCES &&
+                selectedComplementaryTopicId != null -> {
+                selectedComplementaryTopicId = null
+            }
+            toolDestination != null -> {
+                toolDestination = null
+                returningToVehicleInspection = false
+            }
+            secondaryDestination != null -> secondaryDestination = null
+        }
+    }
+    BackHandler(enabled = !canUseDrawer, onBack = navigateBack)
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -172,57 +234,67 @@ fun EnquadraApp(
             topBar = {
                 TopAppBar(
                     title = {
-                        Text(
-                            text = when {
-                                pdfRequest != null -> "Documento oficial"
-                                aitAssistantInfraction != null -> "Observação do AIT"
-                                selected != null -> "Ficha da infração"
-                                toolDestination != null -> toolDestination!!.title
-                                secondaryDestination != null -> secondaryDestination!!.title
-                                else -> "Enquadra+"
-                            },
-                            fontWeight = FontWeight.Bold,
-                        )
-                    },
-                    navigationIcon = {
-                        if (
-                            pdfRequest != null ||
-                            aitAssistantInfraction != null ||
-                            selected != null ||
-                            toolDestination != null ||
-                            secondaryDestination != null
-                        ) {
-                            IconButton(
-                                onClick = {
-                                    when {
-                                        pdfRequest != null -> pdfRequest = null
-                                        aitAssistantInfraction != null -> aitAssistantInfraction = null
-                                        selected != null -> infractionsViewModel.closeDetail()
-                                        toolDestination != null -> toolDestination = null
-                                        secondaryDestination != null -> secondaryDestination = null
-                                    }
-                                },
+                        if (canUseDrawer && destination == TopDestination.HOME) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Text("←", color = MaterialTheme.colorScheme.onPrimary)
+                                InstitutionalMark()
+                                Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                    Text(
+                                        text = "Enquadra+",
+                                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+                                        fontWeight = FontWeight.Bold,
+                                    )
+                                    Text(
+                                        text = "Consulta prática de trânsito",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                                        color = Color.White.copy(alpha = 0.82f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
                         } else {
-                            IconButton(
-                                onClick = {
-                                    scope.launch { drawerState.open() }
+                            Text(
+                                text = when {
+                                    pdfRequest != null -> "Documento oficial"
+                                    aitAssistantInfraction != null -> "Observação do AIT"
+                                    selected != null -> "Ficha da infração"
+                                    toolDestination != null -> toolDestination!!.title
+                                    secondaryDestination != null -> secondaryDestination!!.title
+                                    else -> destination.label
                                 },
-                            ) {
-                                Text(
-                                    text = "☰",
-                                    color = MaterialTheme.colorScheme.onPrimary,
-                                    style = MaterialTheme.typography.titleLarge,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
+                    navigationIcon = {
+                        if (canUseDrawer) {
+                            IconButton(onClick = { scope.launch { drawerState.open() } }) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_menu),
+                                    contentDescription = "Abrir menu",
+                                )
+                            }
+                        } else {
+                            IconButton(onClick = navigateBack) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_arrow_back),
+                                    contentDescription = "Voltar",
                                 )
                             }
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.primary,
-                        titleContentColor = MaterialTheme.colorScheme.onPrimary,
-                        navigationIconContentColor = MaterialTheme.colorScheme.onPrimary,
+                        containerColor = Color(0xFF203B61),
+                        scrolledContainerColor = Color(0xFF203B61),
+                        titleContentColor = Color.White,
+                        navigationIconContentColor = Color.White,
+                        actionIconContentColor = Color.White,
                     ),
                 )
             },
@@ -236,12 +308,19 @@ fun EnquadraApp(
                 ) {
                     NavigationBar(
                         containerColor = MaterialTheme.colorScheme.surface,
+                        tonalElevation = 0.dp,
                     ) {
                         TopDestination.entries.forEach { item ->
                             NavigationBarItem(
                                 selected = destination == item,
                                 onClick = { destination = item },
-                                icon = { Text(item.symbol) },
+                                icon = {
+                                    Icon(
+                                        painter = painterResource(item.iconRes),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(22.dp),
+                                    )
+                                },
                                 label = { Text(item.label) },
                             )
                         }
@@ -284,11 +363,79 @@ fun EnquadraApp(
                 toolDestination == ToolDestination.ALCOHOL -> {
                     AlcoholScreen(innerPadding)
                 }
+                toolDestination == ToolDestination.VEHICLE_INSPECTION -> {
+                    VehicleInspectionScreen(
+                        contentPadding = innerPadding,
+                        selectedVehicleId = selectedInspectionVehicleId,
+                        onSelectVehicle = { selectedInspectionVehicleId = it },
+                        onOpenEquipment = { id ->
+                            selectedEquipmentVehicleId = id
+                            returningToVehicleInspection = true
+                            toolDestination = ToolDestination.EQUIPMENT
+                        },
+                        onOpenCnh = {
+                            returningToVehicleInspection = true
+                            toolDestination = ToolDestination.CNH
+                        },
+                        onSearchInfractions = {
+                            infractionsViewModel.updateQuery("")
+                            infractionsViewModel.setListMode(InfractionListMode.ALL)
+                            focusInfractionSearch = true
+                            returningToVehicleInspection = false
+                            toolDestination = null
+                            destination = TopDestination.INFRACTIONS
+                        },
+                    )
+                }
+                toolDestination == ToolDestination.COMPLEMENTARY_REFERENCES -> {
+                    ComplementaryToolsScreen(
+                        contentPadding = innerPadding,
+                        selectedTopicId = selectedComplementaryTopicId,
+                        onSelectTopic = { selectedComplementaryTopicId = it },
+                        onOpenVehicleInspection = {
+                            selectedComplementaryTopicId = null
+                            returningToVehicleInspection = false
+                            toolDestination = ToolDestination.VEHICLE_INSPECTION
+                        },
+                        onOpenTom = {
+                            returningToComplementary = true
+                            toolDestination = ToolDestination.TOM
+                        },
+                        onOpenGuided = { id ->
+                            selectedGuidedFlowId = id
+                            returningToComplementary = true
+                            toolDestination = ToolDestination.GUIDED_INSPECTIONS
+                        },
+                    )
+                }
+                toolDestination == ToolDestination.GUIDED_INSPECTIONS -> {
+                    GuidedInspectionScreen(
+                        contentPadding = innerPadding,
+                        selectedFlowId = selectedGuidedFlowId,
+                        onSelectFlow = { selectedGuidedFlowId = it },
+                    )
+                }
+                toolDestination == ToolDestination.TOM -> {
+                    TomMunicipalityScreen(innerPadding)
+                }
+                toolDestination == ToolDestination.COMPASS -> {
+                    CompassToolScreen(innerPadding)
+                }
                 toolDestination == ToolDestination.CNH -> {
-                    CnhToolScreen(innerPadding)
+                    CnhToolScreen(
+                        contentPadding = innerPadding,
+                        inspectionVehicleId = if (returningToVehicleInspection) {
+                            selectedInspectionVehicleId
+                        } else {
+                            null
+                        },
+                    )
                 }
                 toolDestination == ToolDestination.EQUIPMENT -> {
-                    EquipmentToolScreen(innerPadding)
+                    EquipmentToolScreen(
+                        contentPadding = innerPadding,
+                        initialVehicleId = selectedEquipmentVehicleId,
+                    )
                 }
                 toolDestination == ToolDestination.TOW_HITCH -> {
                     TowHitchToolScreen(innerPadding)
@@ -321,6 +468,8 @@ fun EnquadraApp(
                             secondaryDestination = null
                             toolDestination = ToolDestination.NORMATIVE_UPDATES
                         },
+                        themePreference = themePreference,
+                        onThemePreferenceChange = onThemePreferenceChange,
                     )
                 }
                 secondaryDestination == SecondaryDestination.ABOUT -> {
@@ -330,13 +479,7 @@ fun EnquadraApp(
                     VersionInfoScreen(innerPadding)
                 }
                 secondaryDestination == SecondaryDestination.DEVELOPER -> {
-                    DeveloperInfoScreen(
-                        contentPadding = innerPadding,
-                        onOpenUpdates = {
-                            secondaryDestination = null
-                            toolDestination = ToolDestination.NORMATIVE_UPDATES
-                        },
-                    )
+                    DeveloperInfoScreen(contentPadding = innerPadding)
                 }
                 else -> {
                     when (destination) {
@@ -369,13 +512,45 @@ fun EnquadraApp(
                         TopDestination.TOOLS -> ToolsScreen(
                             contentPadding = innerPadding,
                             onOpenAlcohol = { toolDestination = ToolDestination.ALCOHOL },
-                            onOpenCnh = { toolDestination = ToolDestination.CNH },
-                            onOpenEquipment = { toolDestination = ToolDestination.EQUIPMENT },
+                            onOpenVehicleInspection = {
+                                returningToVehicleInspection = false
+                                toolDestination = ToolDestination.VEHICLE_INSPECTION
+                            },
+                            onOpenCnh = {
+                                returningToVehicleInspection = false
+                                toolDestination = ToolDestination.CNH
+                            },
+                            onOpenEquipment = {
+                                returningToVehicleInspection = false
+                                selectedEquipmentVehicleId = null
+                                toolDestination = ToolDestination.EQUIPMENT
+                            },
                             onOpenTowHitch = { toolDestination = ToolDestination.TOW_HITCH },
                             onOpenTrafficCrimes = { toolDestination = ToolDestination.TRAFFIC_CRIMES },
                             onOpenLicensingDeadlines = { toolDestination = ToolDestination.LICENSING_DEADLINES },
                             onOpenDictionary = { toolDestination = ToolDestination.DICTIONARY },
                             onOpenGuides = { toolDestination = ToolDestination.GUIDES },
+                            onOpenComplementary = {
+                                selectedComplementaryTopicId = null
+                                toolDestination = ToolDestination.COMPLEMENTARY_REFERENCES
+                            },
+                            onOpenTom = {
+                                returningToComplementary = false
+                                toolDestination = ToolDestination.TOM
+                            },
+                            onOpenGuidedInspections = {
+                                returningToComplementary = false
+                                selectedGuidedFlowId = null
+                                toolDestination = ToolDestination.GUIDED_INSPECTIONS
+                            },
+                            onOpenCompass = { toolDestination = ToolDestination.COMPASS },
+                            onOpenInfractionTable = {
+                                infractionsViewModel.updateQuery("")
+                                infractionsViewModel.setListMode(InfractionListMode.ALL)
+                                focusInfractionSearch = true
+                                toolDestination = null
+                                destination = TopDestination.INFRACTIONS
+                            },
                         )
                     }
                 }
@@ -403,15 +578,24 @@ private fun HomeScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding),
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(0.dp),
+        contentPadding = PaddingValues(
+            start = 20.dp,
+            end = 20.dp,
+            top = 22.dp,
+            bottom = 28.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         item {
-            HomeSection(title = "Consulta rápida") {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    text = "O que deseja consultar?",
+                    style = MaterialTheme.typography.headlineSmall.copy(fontSize = 26.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onBackground,
+                )
                 HomeSearchCard(
-                    onClick = {
-                        onOpenInfractions(InfractionListMode.ALL, true)
-                    },
+                    onClick = { onOpenInfractions(InfractionListMode.ALL, true) },
                 )
             }
         }
@@ -420,14 +604,10 @@ private fun HomeScreen(
             HomeSection(
                 title = "Consultas recentes",
                 actionLabel = if (recentInfractions.isNotEmpty()) "Ver todas" else null,
-                onAction = {
-                    onOpenInfractions(InfractionListMode.RECENT, false)
-                },
+                onAction = { onOpenInfractions(InfractionListMode.RECENT, false) },
             ) {
                 if (recentInfractions.isEmpty()) {
-                    HomeEmptyState(
-                        text = "As infrações consultadas recentemente aparecerão aqui.",
-                    )
+                    HomeEmptyState("As infrações consultadas aparecerão aqui.")
                 } else {
                     RecentInfractionsCard(
                         infractions = recentInfractions.take(HOME_RECENT_LIMIT),
@@ -438,27 +618,22 @@ private fun HomeScreen(
         }
 
         item {
-            HomeSection(title = "Favoritos") {
+            HomeSection(title = "Acesso rápido") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     HomeCompactCard(
                         modifier = Modifier.weight(1f),
-                        symbol = "★",
-                        title = "Infrações",
-                        detail = if (favoriteCodes.size == 1) {
-                            "1 salva"
-                        } else {
-                            "${favoriteCodes.size} salvas"
-                        },
-                        onClick = {
-                            onOpenInfractions(InfractionListMode.FAVORITES, false)
-                        },
+                        iconRes = R.drawable.ic_nav_star,
+                        title = "Favoritas",
+                        detail = if (favoriteCodes.size == 1) "1 salva"
+                            else "${favoriteCodes.size} salvas",
+                        onClick = { onOpenInfractions(InfractionListMode.FAVORITES, false) },
                     )
                     HomeCompactCard(
                         modifier = Modifier.weight(1f),
-                        symbol = "§",
+                        iconRes = R.drawable.ic_nav_book,
                         title = "Normas",
                         detail = "Consultar",
                         onClick = onOpenNorms,
@@ -468,12 +643,10 @@ private fun HomeScreen(
         }
 
         item {
-            HomeSection(title = "Base jurídica") {
-                HomeLegalStatusCard(
-                    status = legalStatus,
-                    onClick = onOpenUpdates,
-                )
-            }
+            HomeLegalStatusCard(
+                status = legalStatus,
+                onClick = onOpenUpdates,
+            )
         }
     }
 }
@@ -486,10 +659,8 @@ private fun HomeSection(
     content: @Composable () -> Unit,
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -499,9 +670,9 @@ private fun HomeSection(
             Text(
                 text = title,
                 modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
+                style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp),
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onBackground,
             )
             if (actionLabel != null && onAction != null) {
                 TextButton(onClick = onAction) {
@@ -514,32 +685,42 @@ private fun HomeSection(
 }
 
 @Composable
-private fun HomeSearchCard(
-    onClick: () -> Unit,
-) {
-    Card(
+private fun HomeSearchCard(onClick: () -> Unit) {
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        shape = RoundedCornerShape(18.dp),
+            .heightIn(min = 62.dp)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = "Buscar infrações",
+                onClick = onClick,
+            ),
+        color = MaterialTheme.colorScheme.surface,
+        shape = RoundedCornerShape(16.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp),
+            modifier = Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = "⌕",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Icon(
+                painter = painterResource(R.drawable.ic_nav_search),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "Código, artigo ou palavra-chave",
-                style = MaterialTheme.typography.bodyLarge,
+                text = "Código, artigo ou infração...",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -550,49 +731,46 @@ private fun RecentInfractionsCard(
     infractions: List<TrafficInfraction>,
     onOpenInfraction: (String) -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        shape = RoundedCornerShape(18.dp),
-    ) {
+    InstitutionalPanel {
         infractions.forEachIndexed { index, infraction ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { onOpenInfraction(infraction.code) }
-                    .padding(horizontal = 18.dp, vertical = 16.dp),
+                    .heightIn(min = 56.dp)
+                    .clickable(
+                        role = Role.Button,
+                        onClickLabel = "Abrir infração ${infraction.code}",
+                    ) { onOpenInfraction(infraction.code) },
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(
                     modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
                     Text(
-                        text = "${infraction.code} • ${infraction.shortDescription}",
-                        style = MaterialTheme.typography.titleSmall,
+                        text = "${infraction.code} · ${infraction.article}",
+                        style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp),
                         fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface,
+                        color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = infraction.article,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        text = infraction.shortDescription,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 }
-                Text(
-                    text = "›",
-                    style = MaterialTheme.typography.headlineSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp),
                 )
             }
-
             if (index < infractions.lastIndex) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 18.dp),
-                    color = MaterialTheme.colorScheme.outlineVariant,
-                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
     }
@@ -601,35 +779,36 @@ private fun RecentInfractionsCard(
 @Composable
 private fun HomeCompactCard(
     modifier: Modifier = Modifier,
-    symbol: String,
+    iconRes: Int,
     title: String,
     detail: String,
     onClick: () -> Unit,
 ) {
-    Card(
-        modifier = modifier.clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+    Surface(
+        modifier = modifier
+            .heightIn(min = 82.dp)
+            .clickable(role = Role.Button, onClickLabel = title, onClick = onClick),
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(18.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                shape = CircleShape,
+                shape = RoundedCornerShape(12.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
             ) {
                 Box(
-                    modifier = Modifier.size(42.dp),
+                    modifier = Modifier.size(38.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = symbol,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.primary,
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                        tint = MaterialTheme.colorScheme.primary,
                     )
                 }
             }
@@ -639,23 +818,18 @@ private fun HomeCompactCard(
             ) {
                 Text(
                     text = title,
-                    style = MaterialTheme.typography.titleSmall,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
                 Text(
                     text = detail,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    maxLines = 2,
                 )
             }
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
@@ -665,18 +839,21 @@ private fun HomeLegalStatusCard(
     status: HomeLegalStatus,
     onClick: () -> Unit,
 ) {
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
+            .heightIn(min = 76.dp)
+            .clickable(
+                role = Role.Button,
+                onClickLabel = "Abrir base jurídica e atualizações",
+                onClick = onClick,
+            ),
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(18.dp),
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 18.dp, vertical = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
@@ -684,12 +861,12 @@ private fun HomeLegalStatusCard(
                 color = status.symbolContainerColor(),
             ) {
                 Box(
-                    modifier = Modifier.size(46.dp),
+                    modifier = Modifier.size(38.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(
                         text = status.symbol,
-                        style = MaterialTheme.typography.titleLarge,
+                        style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = status.symbolColor(),
                     )
@@ -697,24 +874,28 @@ private fun HomeLegalStatusCard(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(3.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(
                     text = status.title,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 2,
                 )
                 Text(
                     text = status.detail,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                text = "›",
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -749,8 +930,8 @@ private fun HomeEmptyState(
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(18.dp),
-            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(20.dp),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 15.sp),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -905,14 +1086,6 @@ private fun InfractionsScreen(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Text(
-                text = "Infrações",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        item {
             OutlinedTextField(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -920,8 +1093,14 @@ private fun InfractionsScreen(
                 value = query,
                 onValueChange = viewModel::updateQuery,
                 singleLine = true,
-                leadingIcon = { Text("⌕") },
+                leadingIcon = {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_nav_search),
+                        contentDescription = null,
+                    )
+                },
                 label = { Text("Código, artigo ou palavra-chave") },
+                shape = RoundedCornerShape(16.dp),
             )
         }
         item {
@@ -1081,31 +1260,48 @@ private fun InfractionResultCard(
     isFavorite: Boolean,
     onClick: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
+    InstitutionalPanel(
+        modifier = Modifier.clickable(
+            role = Role.Button,
+            onClickLabel = "Abrir ficha ${infraction.code}",
+            onClick = onClick,
+        ),
     ) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Column(
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                StaticTag(infraction.code)
-                StaticTag(infraction.article)
-                if (isFavorite) {
-                    StaticTag("★ Favorita")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StaticTag(infraction.code)
+                    StaticTag(infraction.article)
+                    if (isFavorite) StaticTag("★ Favorita")
+                    if (infraction.contentStatus == InfractionContentStatus.PARTIAL_VALIDATION) {
+                        StaticTag("Em validação")
+                    }
+                    if (infraction.contentStatus == InfractionContentStatus.SOURCE_CONFLICT) {
+                        StaticTag("Divergência oficial")
+                    }
                 }
-                if (infraction.contentStatus == InfractionContentStatus.PARTIAL_VALIDATION) {
-                    StaticTag("Em validação")
-                }
+                Text(
+                    text = infraction.shortDescription,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
             }
-            Text(
-                text = infraction.shortDescription,
-                style = MaterialTheme.typography.titleMedium,
+            Icon(
+                painter = painterResource(R.drawable.ic_chevron_right),
+                contentDescription = null,
+                modifier = Modifier.size(18.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -1135,21 +1331,20 @@ private fun InfractionDetailScreen(
         modifier = Modifier
             .fillMaxSize()
             .padding(contentPadding),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            InstitutionalPanel {
+
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     StaticTag("Código " + infraction.code)
                     StaticTag(infraction.classification.label())
-                    infraction.points?.let { points ->
-                        StaticTag("$points pontos")
+                    infraction.operationalPoints?.let { points ->
+                        StaticTag(if (infraction.hasReviewedPointsConflict) "$points pontos (CTB)" else "$points pontos")
                     }
                     Surface(
                         modifier = Modifier.clickable(onClick = onToggleFavorite),
@@ -1177,6 +1372,11 @@ private fun InfractionDetailScreen(
                 if (infraction.contentStatus == InfractionContentStatus.PARTIAL_VALIDATION) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
                     ) {
                         Text(
                             modifier = Modifier.padding(16.dp),
@@ -1189,6 +1389,11 @@ private fun InfractionDetailScreen(
                 if (infraction.contentStatus == InfractionContentStatus.MANUAL_REVIEW_REQUIRED) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
                     ) {
                         Text(
                             modifier = Modifier.padding(16.dp),
@@ -1201,18 +1406,23 @@ private fun InfractionDetailScreen(
                 if (infraction.contentStatus == InfractionContentStatus.SOURCE_CONFLICT) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.errorContainer,
+                            contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        ),
+                        shape = RoundedCornerShape(14.dp),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Text(
-                                text = "Conflito entre fontes oficiais",
+                                text = sourceConflictHeading(infraction),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "A informação abaixo possui divergência documentada entre fontes oficiais. Confira as referências antes de adotar providência operacional.",
+                                text = sourceConflictSummary(infraction),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
                         }
@@ -1221,17 +1431,29 @@ private fun InfractionDetailScreen(
 
                 Text(
                     text = infraction.article,
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Text(
                     text = infraction.description,
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         }
 
         item {
-            DetailFields(infraction)
+            InstitutionalPanel {
+                Text(
+                    text = "Informações operacionais",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DetailFields(infraction)
+            }
         }
 
         if (infraction.legalBasis.isNotEmpty()) {
@@ -1267,7 +1489,11 @@ private fun InfractionDetailScreen(
         if (infraction.sourceConflicts.isNotEmpty()) {
             item {
                 TextSection(
-                    "Conflito entre fontes oficiais",
+                    if (infraction.hasReviewedPointsConflict || infraction.hasReviewedAlcoholMeasureConflict) {
+                        "Registro original da divergência"
+                    } else {
+                        "Conflito entre fontes oficiais"
+                    },
                     infraction.sourceConflicts,
                 )
             }
@@ -1275,7 +1501,10 @@ private fun InfractionDetailScreen(
 
         item {
             Button(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp),
+                shape = RoundedCornerShape(16.dp),
                 onClick = onOpenAitAssistant,
             ) {
                 Text("Montar observação do AIT")
@@ -1328,12 +1557,24 @@ private fun InfractionDetailScreen(
         }
 
         val sourceLinks = infraction.sources.filter { it.officialUrl != null }
-        if (sourceLinks.isNotEmpty()) {
+        val showCtbSource = infraction.hasReviewedPointsConflict || infraction.hasReviewedAlcoholMeasureConflict
+        if (sourceLinks.isNotEmpty() || showCtbSource) {
             item {
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (showCtbSource) {
+                        Text(
+                            text = if (infraction.hasReviewedPointsConflict) "CTB — art. 259" else "CTB — " + infraction.article,
+                            modifier = Modifier.clickable {
+                                uriHandler.openUri("https://www.planalto.gov.br/ccivil_03/leis/l9503compilado.htm")
+                            },
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                    }
                     sourceLinks.forEachIndexed { index, source ->
                         Text(
                             text = if (sourceLinks.size == 1) {
@@ -1355,6 +1596,34 @@ private fun InfractionDetailScreen(
     }
 }
 
+/** Keep official source conflicts visible; display the reviewed treatment separately. */
+internal fun sourceConflictHeading(infraction: TrafficInfraction): String =
+    when {
+        infraction.hasReviewedPointsConflict -> "Divergência na pontuação"
+        infraction.hasReviewedAlcoholMeasureConflict -> "Divergência na medida administrativa"
+        else -> "Conflito entre fontes oficiais"
+    }
+
+internal fun sourceConflictSummary(infraction: TrafficInfraction): String =
+    when {
+        infraction.hasReviewedPointsConflict ->
+            "O CTB, art. 259, II, atribui 5 pontos à infração grave. " +
+                "A ficha oficial do MBFT 611-40 publica 7 pontos. " +
+                "O Enquadra+ exibe e filtra por 5 pontos, preservando o registro original."
+        infraction.hasReviewedAlcoholMeasureConflict ->
+            "O CTB e a ficha do MBFT preveem recolhimento da habilitação e retenção do veículo. " +
+                "O art. 12 da Resolução CONTRAN nº 1.031/2026 estabelece procedimento distinto " +
+                "quanto ao recolhimento. As duas previsões são apresentadas separadamente; " +
+                "consulte as fontes e a orientação da autoridade competente."
+        else ->
+            "Há divergência documentada entre fontes oficiais. Confira as " +
+                "referências antes de adotar providência operacional."
+    }
+
+internal const val CONTRAN_ALCOHOL_DOCUMENT_PROCEDURE =
+    "O agente não promoverá o recolhimento do documento de habilitação. " +
+        "A suspensão do direito de dirigir segue regulamentação específica."
+
 @Composable
 private fun DetailFields(infraction: TrafficInfraction) {
     Column(
@@ -1368,7 +1637,15 @@ private fun DetailFields(infraction: TrafficInfraction) {
             }
         }
         DetailLine("Penalidade", infraction.penalty)
-        DetailLine("Medida administrativa", infraction.administrativeMeasure)
+        if (infraction.hasReviewedAlcoholMeasureConflict) {
+            DetailLine("Previsão legal (CTB; redação do MBFT)", infraction.administrativeMeasure)
+            DetailLine(
+                "Procedimento do CONTRAN (Resolução 1.031/2026, art. 12)",
+                CONTRAN_ALCOHOL_DOCUMENT_PROCEDURE,
+            )
+        } else {
+            DetailLine("Medida administrativa", infraction.administrativeMeasure)
+        }
         DetailLine("Infrator", infraction.offenderResponsibility)
         DetailLine("Competência", infraction.authority)
         DetailLine("Constatação", infraction.verificationMethod)
@@ -1391,13 +1668,18 @@ private fun DetailLine(
     ) {
         Text(
             text = label,
-            style = MaterialTheme.typography.labelLarge,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface,
         )
-        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+        HorizontalDivider(
+            modifier = Modifier.padding(top = 6.dp),
+            color = MaterialTheme.colorScheme.outlineVariant,
+        )
     }
 }
 
@@ -1406,18 +1688,19 @@ private fun TextSection(
     title: String,
     values: List<String>,
 ) {
-    Column(
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    InstitutionalPanel {
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface,
         )
-
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         values.forEachIndexed { index, value ->
             Text(
-                text = (index + 1).toString() + ". " + value,
-                style = MaterialTheme.typography.bodyLarge,
+                text = "${index + 1}. $value",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }
@@ -1427,6 +1710,7 @@ private fun TextSection(
 private fun ToolsScreen(
     contentPadding: PaddingValues,
     onOpenAlcohol: () -> Unit,
+    onOpenVehicleInspection: () -> Unit,
     onOpenCnh: () -> Unit,
     onOpenEquipment: () -> Unit,
     onOpenTowHitch: () -> Unit,
@@ -1434,6 +1718,11 @@ private fun ToolsScreen(
     onOpenLicensingDeadlines: () -> Unit,
     onOpenDictionary: () -> Unit,
     onOpenGuides: () -> Unit,
+    onOpenComplementary: () -> Unit,
+    onOpenTom: () -> Unit,
+    onOpenGuidedInspections: () -> Unit,
+    onOpenCompass: () -> Unit,
+    onOpenInfractionTable: () -> Unit,
 ) {
     LazyColumn(
         modifier = Modifier
@@ -1452,6 +1741,20 @@ private fun ToolsScreen(
         }
 
         item { ToolSectionTitle("Fiscalização guiada") }
+        item {
+            ToolCard(
+                title = "Roteiros — motofrete, mobilidade e classes",
+                description = "Conferência de requisitos e fontes oficiais, sem autuação automática",
+                onClick = onOpenGuidedInspections,
+            )
+        }
+        item {
+            ToolCard(
+                title = "Fiscalização por veículo",
+                description = "Escolha o veículo e consulte equipamentos, habilitação e infrações",
+                onClick = onOpenVehicleInspection,
+            )
+        }
         item {
             ToolCard(
                 title = "Fiscalização de alcoolemia",
@@ -1489,6 +1792,34 @@ private fun ToolsScreen(
         }
 
         item { ToolSectionTitle("Consultas rápidas") }
+        item {
+            ToolCard(
+                title = "Consultar código TOM",
+                description = "Busca local por município, UF, código TOM ou IBGE; atualizar pela Receita",
+                onClick = onOpenTom,
+            )
+        }
+        item {
+            ToolCard(
+                title = "Tabela de infrações (MBFT)",
+                description = "Pesquisa local em fichas oficiais por código, artigo e texto",
+                onClick = onOpenInfractionTable,
+            )
+        }
+        item {
+            ToolCard(
+                title = "Consultas complementares",
+                description = "Películas, crianças, motofrete, mobilidade elétrica, TOM, crono e radio",
+                onClick = onOpenComplementary,
+            )
+        }
+        item {
+            ToolCard(
+                title = "Bússola de referência",
+                description = "Orientação magnética aproximada pelo sensor do aparelho",
+                onClick = onOpenCompass,
+            )
+        }
         item {
             ToolCard(
                 title = "Crimes de trânsito",
@@ -1808,7 +2139,10 @@ private fun ApplicableNormsSection(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable {
-                        if (act.officialUrl.isOfficialPdfLink()) {
+                        val dou = act.auditedDouPublication()
+                        if (dou != null) {
+                            onOpenPdf(OfficialPdfRequest(dou.pdfUrl, act.displayTitle + " — DOU"))
+                        } else if (act.officialUrl.isOfficialPdfLink()) {
                             onOpenPdf(
                                 OfficialPdfRequest(
                                     url = act.officialUrl,
@@ -2027,7 +2361,7 @@ private fun FeatureCard(
 }
 
 private const val ALCOHOL_SOURCE_URL =
-    "https://anttlegis.antt.gov.br/action/ActionDatalegis.php?acao=abrirTextoAto&cod_menu=7145&cod_modulo=420&nomeTitulo=codigos&numeroAto=00001031&orgao=CONTRAN%2FMT&seqAto=000&tipo=RES&valorAno=2026"
+    "https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao10312026.pdf/@@display-file/file"
 
 private data class AlcoholOperationalGuidance(
     val title: String,

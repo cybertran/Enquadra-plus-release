@@ -117,3 +117,5 @@ O aplicativo não copiará análises jurídicas, orientações jurídicas, comen
 A matriz pública de comparação funcional que orienta o fechamento da paridade operacional está em [QAP_FUNCTIONAL_PARITY_AUDIT.md](QAP_FUNCTIONAL_PARITY_AUDIT.md).
 
 Jurisprudência pública poderá futuramente ser referenciada como fonte primária, mas qualquer resumo ou análise será produzido de forma independente e identificado como conteúdo próprio do Enquadra+.
+
+Na Beta 2, Sobre apresenta o contato suporte@enquadramais.com.br, documentos offline e o vínculo oficial para a identificação institucional. O diagnóstico opcional no feedback exige seleção explícita.

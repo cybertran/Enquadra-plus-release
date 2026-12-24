@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -38,6 +39,15 @@ interface NormativeDao {
     @Query("SELECT * FROM normative_acts WHERE id = :id LIMIT 1")
     suspend fun findById(id: String): NormativeActEntity?
 
+    @Query("SELECT * FROM normative_acts")
+    suspend fun listInstalledActs(): List<NormativeActEntity>
+
+    @Query("SELECT COUNT(*) FROM normative_acts")
+    suspend fun installedActCount(): Int
+
+    @Query("SELECT COUNT(*) FROM normative_act_search")
+    suspend fun installedActSearchCount(): Int
+
     @Query(
         """
         SELECT * FROM normative_acts
@@ -55,6 +65,9 @@ interface NormativeDao {
 
     @Query("SELECT version FROM dataset_metadata WHERE datasetId = :datasetId LIMIT 1")
     suspend fun getDatasetVersion(datasetId: String): String?
+
+    @Query("SELECT * FROM dataset_metadata WHERE datasetId = :datasetId LIMIT 1")
+    suspend fun getDatasetMetadata(datasetId: String): DatasetMetadataEntity?
 
     @Query("SELECT COUNT(*) FROM normative_acts WHERE actType = :actType")
     suspend fun countByActType(actType: String): Int
@@ -95,6 +108,24 @@ interface NormativeDao {
     @Query("DELETE FROM normative_full_text_search")
     suspend fun clearFullTextSearchIndex()
 
+    @Query("DELETE FROM normative_full_text_search WHERE actId IN (:actIds)")
+    suspend fun removeFullTextSearchForActs(actIds: List<String>)
+
+    @Query("DELETE FROM normative_full_text WHERE actId IN (:actIds)")
+    suspend fun removeFullTextsForActs(actIds: List<String>)
+
+    @Query("DELETE FROM infraction_norm_links WHERE actId IN (:actIds)")
+    suspend fun removeInfractionLinksForActs(actIds: List<String>)
+
+    @Query("SELECT COUNT(*) FROM normative_full_text")
+    suspend fun fullTextCount(): Int
+
+    @Query("SELECT COUNT(*) FROM normative_full_text_search")
+    suspend fun fullTextSearchCount(): Int
+
+    @Query("SELECT COUNT(*) FROM infraction_norm_links")
+    suspend fun infractionNormLinkCount(): Int
+
     @Query("DELETE FROM normative_full_text")
     suspend fun clearFullTexts()
 
@@ -107,6 +138,11 @@ interface NormativeDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertActs(entities: List<NormativeActEntity>)
 
+    // Unlike INSERT OR REPLACE, Room UPSERT updates existing rows without
+    // deleting their parent IDs and triggering cascading child deletions.
+    @Upsert
+    suspend fun upsertActsPreservingChildren(entities: List<NormativeActEntity>)
+
     @Insert
     suspend fun insertSearch(entity: NormativeActSearchEntity)
 
@@ -118,6 +154,9 @@ interface NormativeDao {
 
     @Query("DELETE FROM normative_act_search")
     suspend fun clearSearchIndex()
+
+    @Query("DELETE FROM normative_acts WHERE id IN (:actIds)")
+    suspend fun removeActsByIds(actIds: List<String>)
 
     @Query("DELETE FROM normative_acts")
     suspend fun clearActs()

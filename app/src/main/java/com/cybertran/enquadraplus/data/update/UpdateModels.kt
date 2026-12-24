@@ -67,7 +67,12 @@ data class DatasetUpdateState(
 
     val canRollback: Boolean
         get() = previousVersion != null &&
-            status !in setOf(UpdateStatus.CHECKING, UpdateStatus.APPLYING, UpdateStatus.ROLLING_BACK)
+            status !in setOf(
+                UpdateStatus.CHECKING,
+                UpdateStatus.APPLYING,
+                UpdateStatus.ROLLING_BACK,
+                UpdateStatus.PROTECTED,
+            )
 }
 
 data class ValidationIssue(

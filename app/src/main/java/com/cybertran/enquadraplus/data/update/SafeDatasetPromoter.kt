@@ -1,6 +1,8 @@
 package com.cybertran.enquadraplus.data.update
 
+import android.content.Context
 import androidx.room.withTransaction
+import com.cybertran.enquadraplus.data.importer.NormativeFullTextAssetImporter
 import com.cybertran.enquadraplus.data.local.CtbArticleEntity
 import com.cybertran.enquadraplus.data.local.CtbArticleSearchEntity
 import com.cybertran.enquadraplus.data.local.DatasetMetadataEntity
@@ -17,7 +19,10 @@ import com.cybertran.enquadraplus.data.local.OfficialSourceEntity
 
 class SafeDatasetPromoter(
     private val database: EnquadraDatabase,
+    context: Context,
 ) {
+    private val fullTextImporter = NormativeFullTextAssetImporter(context, database)
+
 
     suspend fun promote(
         dataset: UpdateDataset,
@@ -248,6 +253,9 @@ class SafeDatasetPromoter(
                     recordCount = relations.recordCount,
                 ),
             )
+            // If the restored MBFT matches the audited bundled links, restore
+            // them inside the same Room transaction. Otherwise leave them absent.
+            fullTextImporter.importIfAvailable()
         }
 
         return payload.version
@@ -259,16 +267,31 @@ class SafeDatasetPromoter(
 
         database.withTransaction {
             val dao = database.normativeDao()
-            dao.clearInfractionNormLinks()
-            dao.clearFullTextSearchIndex()
-            dao.clearFullTexts()
-            dao.clearDatasetMetadata(NORMATIVE_FULLTEXT_DATASET_ID)
-            dao.clearDatasetMetadata(INFRACTION_NORM_LINKS_DATASET_ID)
+            val installed = dao.listInstalledActs()
+            val newIds = payload.records.mapTo(mutableSetOf(), NormativeUpdateRecord::id)
+            val removedIds = installed.map(NormativeActEntity::id)
+                .filterNot(newIds::contains)
+            val invalidatedIds =
+                NormativeDependentRetention.invalidatedActIds(installed, payload.records)
+
+            // Never replace/delete all parent acts: that would cascade-delete
+            // previously audited full texts and infraction-to-norm links.
+            // Only invalidate content tied to an act whose metadata changed.
+            invalidatedIds.chunked(500).forEach { ids ->
+                dao.removeFullTextSearchForActs(ids)
+                dao.removeFullTextsForActs(ids)
+                dao.removeInfractionLinksForActs(ids)
+            }
+            // Removal is relevant to rollback onto the earlier known-good
+            // snapshot. Forward updates forbid unexplained removals.
+            removedIds.chunked(500).forEach { ids ->
+                dao.removeActsByIds(ids)
+            }
+
             dao.clearSearchIndex()
-            dao.clearActs()
             dao.clearDatasetMetadata(UpdateDataset.NORMATIVE_CATALOG.id)
 
-            dao.insertActs(
+            dao.upsertActsPreservingChildren(
                 payload.records.map { record ->
                     NormativeActEntity(
                         id = record.id,
@@ -312,6 +335,42 @@ class SafeDatasetPromoter(
                     recordCount = payload.recordCount,
                 ),
             )
+
+            require(dao.installedActCount() == payload.recordCount) {
+                "Catálogo instalado diverge da candidata após promoção."
+            }
+            require(dao.installedActSearchCount() == payload.recordCount) {
+                "Índice de busca normativa incompleto após promoção."
+            }
+
+            // These metadata versions deliberately differ from the bundled
+            // full-text manifest: compatible rollback/reinstallation must
+            // rebuild removed rows, while incompatible bootstrap must not
+            // erase the rows preserved for unchanged acts.
+            dao.getDatasetMetadata(NORMATIVE_FULLTEXT_DATASET_ID)?.let { previous ->
+                dao.insertDatasetMetadata(
+                    previous.copy(
+                        version = "${payload.version}-retained-fulltext",
+                        knownAmendments =
+                            "Textos previamente auditados conservados; registros alterados " +
+                                "invalidados: ${invalidatedIds.size}.",
+                        recordCount = dao.fullTextCount(),
+                    ),
+                )
+            }
+            dao.getDatasetMetadata(INFRACTION_NORM_LINKS_DATASET_ID)?.let { previous ->
+                dao.insertDatasetMetadata(
+                    previous.copy(
+                        version = "${payload.version}-retained-links",
+                        knownAmendments =
+                            "Vínculos auditados mantidos somente para atos inalterados.",
+                        recordCount = dao.infractionNormLinkCount(),
+                    ),
+                )
+            }
+            // A rollback to the bundled catalog can recover its original texts
+            // and links now, not just on the next application restart.
+            fullTextImporter.importIfAvailable()
         }
 
         return payload.version

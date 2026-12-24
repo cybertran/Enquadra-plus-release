@@ -22,6 +22,17 @@ object FeedbackContextProvider {
     ): String =
         "Dados técnicos do app — installation_id=$installationId; app_version=$versionName; version_code=$versionCode"
 
+    fun feedbackUrl(
+        baseUrl: String,
+        entryKey: String,
+        includeDiagnostics: Boolean,
+        diagnostics: () -> String,
+    ): String = if (includeDiagnostics) {
+        prefilledUrl(baseUrl, entryKey, diagnostics())
+    } else {
+        baseUrl
+    }
+
     fun prefilledUrl(
         baseUrl: String,
         entryKey: String,

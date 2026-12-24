@@ -247,7 +247,7 @@ private fun userFacingMessage(status: UpdateStatus): String? =
         UpdateStatus.ROLLED_BACK ->
             "A versão anterior foi restaurada com sucesso."
         UpdateStatus.PROTECTED ->
-            "A base atual foi mantida por segurança."
+            "A verificação desta base foi bloqueada por segurança. A base instalada foi preservada."
         UpdateStatus.SOURCE_UNAVAILABLE ->
             "A consulta à fonte oficial não foi concluída. Por isso, não é possível determinar se há atualização disponível neste momento. A base instalada foi mantida sem alterações."
         UpdateStatus.ERROR ->

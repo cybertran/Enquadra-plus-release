@@ -56,7 +56,10 @@ private data class EquipmentCatalog(
 )
 
 @Composable
-fun EquipmentToolScreen(contentPadding: PaddingValues) {
+fun EquipmentToolScreen(
+    contentPadding: PaddingValues,
+    initialVehicleId: String? = null,
+) {
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
     val catalogResult = remember {
@@ -85,13 +88,24 @@ fun EquipmentToolScreen(contentPadding: PaddingValues) {
         return
     }
 
-    var selectedId by rememberSaveable { mutableStateOf(catalog.vehicles.first().id) }
+    // Reuse the audited matrix selection passed by the vehicle-first flow.
+    // Unknown identifiers fail closed to the regular first option.
+    var selectedId by rememberSaveable(initialVehicleId) {
+        mutableStateOf(
+            catalog.vehicles.firstOrNull { it.id == initialVehicleId }?.id
+                ?: catalog.vehicles.first().id,
+        )
+    }
     val checked = remember { mutableStateListOf<String>() }
     val selected = catalog.vehicles.firstOrNull { it.id == selectedId } ?: catalog.vehicles.first()
     val applicable = catalog.requirements.mapNotNull { requirement ->
         val cell = requirement.cells[selected.id] ?: return@mapNotNull null
         if (cell.required) requirement to cell else null
     }
+    // Additional equipment is sourced separately: never rewrite the Res. 993
+    // matrix or claim that its 53 rows include the later Res. 1022 rules.
+    val additional = additionalEquipmentForVehicle(selected.id)
+    val visibleIds = (applicable.map { it.first.id } + additional.map { it.id }).toSet()
 
     LazyColumn(
         modifier = Modifier
@@ -146,13 +160,28 @@ fun EquipmentToolScreen(contentPadding: PaddingValues) {
                         fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = applicable.size.toString() + " requisito(s) aplicável(is)",
+                        text = applicable.size.toString() +
+                            " item(ns) assinalado(s) no Anexo I da Res. 993/2023",
                         style = MaterialTheme.typography.bodyMedium,
                     )
+                    if (additional.isNotEmpty()) {
+                        Text(
+                            text = additional.size.toString() +
+                                " equipamento(s) adicional(is) da Res. 1.022/2026",
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                     Text(
-                        text = "Conferidos: " + checked.count { id ->
-                            applicable.any { it.first.id == id }
-                        } + "/" + applicable.size,
+                        text = "As marcações da matriz dependem das condições e exceções " +
+                            "normativas. Confirme ano de fabricação, configuração, " +
+                            "peso, lotação e uso antes de afirmar exigibilidade.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = "Marcados nesta consulta: " +
+                            checked.count { it in visibleIds } + "/" + visibleIds.size +
+                            " (não comprova regularidade do veículo)",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -174,7 +203,10 @@ fun EquipmentToolScreen(contentPadding: PaddingValues) {
                 },
                 supportingLines = buildList {
                     if (requirement.reference.isNotBlank()) {
-                        add(requirement.reference)
+                        add(displayEquipmentReference(requirement.reference))
+                    }
+                    if (cell.noteRefs.isNotEmpty()) {
+                        add("Confira as notas para verificar condições e exceções.")
                     }
                     cell.noteRefs.forEach { noteRef ->
                         catalog.notes[noteRef]?.let { note ->
@@ -185,9 +217,55 @@ fun EquipmentToolScreen(contentPadding: PaddingValues) {
             )
         }
 
+        if (additional.isNotEmpty()) {
+            item {
+                Text(
+                    text = "Equipamentos adicionais — Res. CONTRAN 1.022/2026",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+            items(
+                items = additional,
+                key = { it.id },
+            ) { requirement ->
+                val isChecked = requirement.id in checked
+                ChecklistRow(
+                    title = requirement.label,
+                    checked = isChecked,
+                    onClick = {
+                        if (isChecked) checked.remove(requirement.id)
+                        else checked.add(requirement.id)
+                    },
+                    supportingLines = listOf(requirement.legalBasis),
+                )
+            }
+            if (selected.id == "quadriciclo_cabine") {
+                item {
+                    Text(
+                        text = "Se for quadriciclo elétrico com cabine fechada, " +
+                            "a Res. 1.022/2026, art. 8º, prevê dispensa de ABS/CBS " +
+                            "nas condições ali definidas.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            item {
+                Text(
+                    text = "Ver fonte complementar — Resolução 1.022/2026",
+                    modifier = Modifier.clickable {
+                        uriHandler.openUri(QUADRICYCLE_RES_1022_URL)
+                    },
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+
         item {
             Text(
-                text = "Ver fonte",
+                text = "Ver fonte — matriz 993/2023",
                 modifier = Modifier.clickable {
                     uriHandler.openUri(catalog.sourceUrl)
                 },
@@ -202,6 +280,7 @@ fun EquipmentToolScreen(contentPadding: PaddingValues) {
 private fun parseEquipmentCatalog(raw: String): EquipmentCatalog {
     val root = JSONObject(raw)
     require(root.getInt("schemaVersion") == 1)
+    require(root.getString("sourceUrl") == EQUIPMENT_RES_993_SOURCE_URL)
     require(root.getInt("sourcePageCount") == 53)
 
     val annex = root.getJSONObject("annexI")
@@ -250,8 +329,8 @@ private fun parseEquipmentCatalog(raw: String): EquipmentCatalog {
         }
     }
 
-    require(vehicles.size == 16)
-    require(requirements.size == 53)
+    require(vehicles.size == 16 && vehicles.map { it.id }.toSet().size == 16)
+    require(requirements.size == 53 && requirements.map { it.id }.toSet().size == 53)
     require(notes.keys == (1..49).toSet())
     require(explicitCellCount == requirements.size * vehicles.size)
     require(

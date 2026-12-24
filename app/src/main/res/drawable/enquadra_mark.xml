@@ -4,37 +4,20 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Lâminas E+ monogram: Swiss-grid horizontal bars + nested champagne-gold plus -->
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M22,88 C27,73 31,56 40,40 C49,24 61,19 82,20 L77,30 C64,29 57,31 52,38 C44,50 40,66 35,88 Z" />
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M16.5,23 H54.5 Q57,23 57,25.5 V33 Q57,35.5 54.5,35.5 H16.5 Q14,35.5 14,33 V25.5 Q14,23 16.5,23 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M52,31 L82,20 L77,31 L56,39 Z" />
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M16.5,47.75 H44.5 Q47,47.75 47,50.25 V57.75 Q47,60.25 44.5,60.25 H16.5 Q14,60.25 14,57.75 V50.25 Q14,47.75 16.5,47.75 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M48,47 L78,47 L73,57 L45,57 Z" />
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M16.5,72.5 H54.5 Q57,72.5 57,75 V82.5 Q57,85 54.5,85 H16.5 Q14,85 14,82.5 V75 Q14,72.5 16.5,72.5 Z" />
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M42,69 L74,69 L70,80 L39,80 Z" />
+        android:fillColor="#FFD4AF37"
+        android:pathData="M62.5,47.75 H91.5 Q94,47.75 94,50.25 V57.75 Q94,60.25 91.5,60.25 H62.5 Q60,60.25 60,57.75 V50.25 Q60,47.75 62.5,47.75 Z" />
     <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M45,39 L49,39 L47,46 L43,46 Z" />
-    <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M40,51 L44,51 L42,59 L38,59 Z" />
-    <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M35,64 L39,64 L37,72 L33,72 Z" />
-    <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M59,50 L67,50 L65,54 L57,54 Z" />
-    <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M53,72 L61,72 L59,77 L51,77 Z" />
-    <path
-        android:fillColor="#FF1F2A44"
-        android:pathData="M64,72 L71,72 L69,77 L62,77 Z" />
-    <path
-        android:fillColor="#FFC89B1E"
-        android:pathData="M78,64 L86,64 L86,72 L94,72 L94,80 L86,80 L86,88 L78,88 L78,80 L70,80 L70,72 L78,72 Z" />
+        android:fillColor="#FFD4AF37"
+        android:pathData="M73.25,37 H80.75 Q83.25,37 83.25,39.5 V68.5 Q83.25,71 80.75,71 H73.25 Q70.75,71 70.75,68.5 V39.5 Q70.75,37 73.25,37 Z" />
 </vector>

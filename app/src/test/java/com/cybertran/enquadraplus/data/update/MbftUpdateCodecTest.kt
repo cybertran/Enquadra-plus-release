@@ -101,22 +101,40 @@ class MbftUpdateCodecTest {
         patch.upserts.forEach { expected ->
             val actual = byCode.getValue(expected.code)
             val actualSourcesById = actual.sources.associateBy(MbftSourceRecord::id)
-            val normalizedExpected = expected.copy(
-                sources = expected.sources.map { source ->
-                    source.copy(
+            // Per-source check dates are not the date of the complete dataset.
+            // The approved continuity audit adds exactly one legal-procedure source
+            // without changing any of the original amendment fields.
+            val originalSources = expected.sources.map { source ->
+                val observed = actualSourcesById.getValue(source.id)
+                assertTrue(observed.lastCheckedAt >= source.lastCheckedAt)
+                assertTrue(observed.lastCheckedAt <= active.verifiedAt)
+                source.copy(lastCheckedAt = observed.lastCheckedAt)
+            }
+            val supplemental = if (active.verifiedAt >= "2026-12-14") {
+                listOf(
+                    MbftSourceRecord(
+                        id = "contran-1031-art12-${expected.code}",
+                        agency = "Conselho Nacional de Trânsito (CONTRAN)",
+                        document = "Resolução CONTRAN nº 1.031/2026",
+                        section = "Art. 12 c/c art. 16, II",
+                        officialUrl = patch.officialUrl,
+                        effectiveFrom = "2026-08-18",
                         lastCheckedAt = actualSourcesById
-                            .getValue(source.id)
+                            .getValue("contran-1031-art12-${expected.code}")
                             .lastCheckedAt,
-                    )
-                },
-            )
+                    ).also { source ->
+                        assertTrue(source.lastCheckedAt >= "2026-12-14")
+                        assertTrue(source.lastCheckedAt <= active.verifiedAt)
+                    },
+                )
+            } else emptyList()
+            val normalizedExpected = expected.copy(sources = originalSources + supplemental)
             val normalizedActual = actual.copy(
                 status = "VERIFIED",
                 sourceConflicts = emptyList(),
                 verification = null,
             )
             assertEquals(normalizedExpected.toMap(), normalizedActual.toMap())
-            assertTrue(actual.sources.all { it.lastCheckedAt == active.verifiedAt })
         }
 
         assertThrows(IllegalArgumentException::class.java) {

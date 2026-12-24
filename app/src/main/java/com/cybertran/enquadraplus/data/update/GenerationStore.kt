@@ -5,6 +5,9 @@ import android.util.AtomicFile
 import org.json.JSONObject
 import java.io.File
 
+internal class ImmutableGenerationConflictException(kind: String) :
+    IllegalStateException("Geração imutável existente diverge do conteúdo esperado ($kind).")
+
 class GenerationStore(
     context: Context,
 ) {
@@ -143,6 +146,22 @@ class GenerationStore(
         appendHistory(dataset, status.name, current.candidateVersion, message)
     }
 
+    // Keep all existing snapshots when bootstrap detects an integrity conflict.
+    // Regular mark() may prune unreferenced snapshots and must not be used here.
+    @Synchronized
+    fun protectBootstrapConflict(dataset: UpdateDataset, reason: String) {
+        val current = readState(dataset)
+        val message = "Verificação bloqueada por conflito de integridade local: $reason " +
+            "Os arquivos e a base instalada foram preservados."
+        if (current.status == UpdateStatus.PROTECTED && current.message == message) return
+
+        writeState(
+            dataset,
+            current.copy(status = UpdateStatus.PROTECTED, message = message),
+        )
+        appendHistory(dataset, "BOOTSTRAP_CONFLICT", current.activeVersion, message)
+    }
+
     @Synchronized
     fun promoteAfterDatabaseCommit(dataset: UpdateDataset) {
         val current = readState(dataset)
@@ -199,18 +218,28 @@ class GenerationStore(
         parserVersion: String,
         activeVersion: String,
         checkedAt: String,
+        proofMethod: String = "EXACT_REPRODUCTION",
     ) {
+        require(proofMethod in setOf("EXACT_REPRODUCTION", "STABLE_CORE_PARITY")) {
+            "Método de calibração não reconhecido."
+        }
         val proof = JSONObject()
             .put("parserVersion", parserVersion)
             .put("provenAgainstVersion", activeVersion)
             .put("provenAt", checkedAt)
+            .put("proofMethod", proofMethod)
             .toString(2) + "\n"
         atomicWrite(parserProofFile(dataset), proof)
         appendHistory(
             dataset,
             "PARSER_PROVEN",
             activeVersion,
-            "Parser $parserVersion reproduziu a geração ativa sem diferença material.",
+            if (proofMethod == "EXACT_REPRODUCTION") {
+                "Parser $parserVersion reproduziu a geração ativa sem diferença material."
+            } else {
+                "Parser $parserVersion reproduziu identidade, assunto, data do ato " +
+                    "e fonte de todos os registros da base ativa. Links antigos preservados."
+            },
         )
     }
 
@@ -252,8 +281,9 @@ class GenerationStore(
         target.parentFile?.mkdirs()
 
         if (target.exists()) {
-            require(target.readText(Charsets.UTF_8) == json) {
-                "Geração imutável já existe com conteúdo diferente."
+            val stored = target.readText(Charsets.UTF_8)
+            if (stored != json && !CanonicalJson.hasEquivalentParsedContent(stored, json)) {
+                throw ImmutableGenerationConflictException("snapshot")
             }
             return
         }
@@ -279,8 +309,9 @@ class GenerationStore(
         val json = manifest.toJson()
 
         if (target.exists()) {
-            require(target.readText(Charsets.UTF_8) == json) {
-                "Manifesto imutável já existe com conteúdo diferente."
+            val stored = target.readText(Charsets.UTF_8)
+            if (stored != json && !CanonicalJson.hasEquivalentParsedContent(stored, json)) {
+                throw ImmutableGenerationConflictException("manifesto")
             }
             return
         }

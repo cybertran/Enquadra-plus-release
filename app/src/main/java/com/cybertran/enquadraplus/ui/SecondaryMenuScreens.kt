@@ -1,6 +1,14 @@
 package com.cybertran.enquadraplus.ui
 
 import android.Manifest
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.AlertDialog
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
@@ -8,6 +16,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -23,6 +32,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +42,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.colorResource
@@ -43,6 +54,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.cybertran.enquadraplus.R
+import com.cybertran.enquadraplus.ui.theme.AppThemePreference
 import com.cybertran.enquadraplus.data.feedback.FeedbackContextProvider
 import com.cybertran.enquadraplus.data.update.UpdateNotificationManager
 import com.cybertran.enquadraplus.ui.update.AppUpdateStatus
@@ -51,13 +63,17 @@ import com.cybertran.enquadraplus.ui.update.AppUpdateViewModel
 private const val PROJECT_URL = "https://github.com/cybertran/Enquadra-plus-release"
 internal const val FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSeenUB00lPbYq6ZNpTIyhNB7gyvQukRtnal9_J6egMlAlPDUg/viewform"
 internal const val FEEDBACK_CONTEXT_ENTRY = "entry.1546345396"
-private const val DEVELOPER_EMAIL = "cybertran@proton.me"
-private const val DEVELOPER_NAME = "Wanderson Maike Campos Pinto"
+internal const val SUPPORT_EMAIL = "suporte@enquadramais.com.br"
+internal const val CONTACT_EMAIL = "contato@enquadramais.com.br"
+internal const val PRIVACY_EMAIL = "privacidade@enquadramais.com.br"
+internal const val RESPONSIBLE_URL = "https://enquadramais.com.br/responsavel.html"
 
 @Composable
 fun AppSettingsScreen(
     contentPadding: PaddingValues,
     onOpenUpdates: () -> Unit,
+    themePreference: AppThemePreference,
+    onThemePreferenceChange: (AppThemePreference) -> Unit,
 ) {
     val context = LocalContext.current
     fun notificationPermissionGranted(): Boolean =
@@ -79,6 +95,48 @@ fun AppSettingsScreen(
     }
 
     SecondaryScreen(contentPadding = contentPadding) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+            ),
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(
+                    text = "Aparência",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                listOf(
+                    AppThemePreference.SYSTEM to "Padrão do sistema",
+                    AppThemePreference.LIGHT to "Claro",
+                    AppThemePreference.DARK to "Escuro",
+                ).forEach { (preference, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = themePreference == preference,
+                                role = Role.RadioButton,
+                                onClick = { onThemePreferenceChange(preference) },
+                            ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        RadioButton(
+                            selected = themePreference == preference,
+                            onClick = null,
+                        )
+                        Text(label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        }
+
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
@@ -167,17 +225,61 @@ fun AboutAppScreen(
     val packageInfo = remember(context) {
         context.packageManager.getPackageInfo(context.packageName, 0)
     }
-    val feedbackUrl = remember(context, packageInfo) {
-        val installationId = FeedbackContextProvider.installationId(context)
-        val diagnosticPayload = FeedbackContextProvider.diagnosticPayload(
-            installationId = installationId,
-            versionName = packageInfo.versionName ?: "não informada",
-            versionCode = packageInfo.versionCodeCompat(),
-        )
-        FeedbackContextProvider.prefilledUrl(
-            baseUrl = FEEDBACK_URL,
-            entryKey = FEEDBACK_CONTEXT_ENTRY,
-            diagnosticPayload = diagnosticPayload,
+    var showFeedback by remember { mutableStateOf(false) }
+    var includeDiagnostics by remember { mutableStateOf(false) }
+    var openingFeedback by remember { mutableStateOf(false) }
+    var feedbackError by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+
+    if (showFeedback) {
+        AlertDialog(
+            onDismissRequest = { if (!openingFeedback) showFeedback = false },
+            title = { Text("Enviar feedback") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("O formulário é aberto no Google Forms. Não inclua dados de pessoas fiscalizadas.")
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = includeDiagnostics, enabled = !openingFeedback,
+                            onCheckedChange = { includeDiagnostics = it })
+                        Text("Incluir diagnóstico técnico (UUID aleatório da instalação e versão).")
+                    }
+                    Text("Se marcado, esses dados entram na URL ao abrir o formulário, antes do envio da resposta.",
+                        style = MaterialTheme.typography.bodySmall)
+                    if (feedbackError) Text("Não foi possível abrir o formulário. Tente novamente.",
+                        color = MaterialTheme.colorScheme.error)
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !openingFeedback, onClick = {
+                    val include = includeDiagnostics
+                    openingFeedback = true
+                    feedbackError = false
+                    scope.launch {
+                        try {
+                            val url = withContext(Dispatchers.IO) {
+                                FeedbackContextProvider.feedbackUrl(FEEDBACK_URL, FEEDBACK_CONTEXT_ENTRY, include) {
+                                    FeedbackContextProvider.diagnosticPayload(
+                                        FeedbackContextProvider.installationId(context),
+                                        packageInfo.versionName ?: "não informada",
+                                        packageInfo.versionCodeCompat(),
+                                    )
+                                }
+                            }
+                            uriHandler.openUri(url)
+                            showFeedback = false
+                        } catch (error: CancellationException) {
+                            throw error
+                        } catch (_: Exception) {
+                            feedbackError = true
+                        } finally {
+                            openingFeedback = false
+                        }
+                    }
+                }) { Text("Abrir formulário") }
+            },
+            dismissButton = {
+                TextButton(enabled = !openingFeedback, onClick = { showFeedback = false }) { Text("Cancelar") }
+            },
         )
     }
 
@@ -212,25 +314,14 @@ fun AboutAppScreen(
             InfoCard(
                 symbol = "✎",
                 title = "Feedback",
-                body = "Envie uma sugestão, relate um problema ou informe conteúdo incorreto. Você pode responder sem se identificar. Ao abrir o formulário pelo app, um identificador aleatório da instalação e a versão do Enquadra+ podem ser incluídos para ajudar no diagnóstico.",
-                onClick = { uriHandler.openUri(feedbackUrl) },
+                body = "Envie uma sugestão, relate um problema ou informe conteúdo incorreto. O diagnóstico técnico é opcional.",
+                onClick = {
+                    includeDiagnostics = false
+                    feedbackError = false
+                    showFeedback = true
+                },
                 actionText = "Enviar feedback",
             )
-        }
-
-        item {
-            InfoCard(
-                symbol = "</>",
-                title = "Projeto",
-                body = "O código-fonte, o histórico de versões e a documentação de desenvolvimento ficam concentrados no GitHub.",
-                onClick = { uriHandler.openUri(PROJECT_URL) },
-                actionText = "Abrir repositório do projeto",
-            )
-        }
-
-        // Enquadra+ 2026-12-23: acesso offline às licenças (EPIL-1.0).
-        item(key = "about-licenses") {
-            LicenseInfo()
         }
 
         item {
@@ -242,17 +333,22 @@ fun AboutAppScreen(
 
         item {
             InfoCard(
-                symbol = "◇",
-                title = "Privacidade e dados",
-                body = "O Enquadra+ é local-first e não depende de conta ou servidor próprio para as consultas principais. Ao abrir o feedback pelo app, é incluído um identificador aleatório da instalação, sem uso de ANDROID_ID, IMEI, conta Google, telefone ou identificadores de publicidade, além da versão instalada. O e-mail no formulário continua opcional.",
+                symbol = "✉",
+                title = "Suporte técnico",
+                body = SUPPORT_EMAIL,
+                onClick = { openLegalUri(context, uriHandler, "mailto:$SUPPORT_EMAIL") },
+                actionText = "Enviar e-mail",
             )
         }
+
+        item(key = "about-documents") { LegalDocuments() }
+        item(key = "about-licenses") { LicenseInfo() }
 
         item {
             InfoCard(
                 symbol = "§",
                 title = "Bases oficiais",
-                body = "CTB, MBFT e catálogo CONTRAN/SENATRAN são mantidos com origem identificável. Uma atualização remota só é aplicada depois de validações determinísticas; em caso de dúvida, a última base validada continua em uso.",
+                body = "Conteúdo baseado em documentos oficiais de trânsito. Consulte a origem das informações nas fichas e verifique atualizações em Configurações.",
             )
         }
     }
@@ -301,21 +397,21 @@ fun VersionInfoScreen(
                 Text(
                     text = when (updateState.status) {
                         AppUpdateStatus.IDLE ->
-                            "Consulte se existe uma versão oficial mais recente do Enquadra+."
+                            "Consulte a versão oficial disponível."
                         AppUpdateStatus.CHECKING ->
-                            "Consultando a versão oficial publicada…"
+                            "Consultando…"
                         AppUpdateStatus.UP_TO_DATE ->
-                            "Nenhuma atualização encontrada. Versão oficial consultada: " +
-                                (updateState.release?.versionName ?: "não informada") + "."
+                            "Você está na versão oficial consultada (" +
+                                (updateState.release?.versionName ?: "não informada") + ")."
                         AppUpdateStatus.NOT_CONFIRMED ->
-                            "Não foi possível confirmar a versão mais recente agora. " +
-                                "Tente verificar novamente em instantes."
+                            "A versão oficial consultada (" +
+                                (updateState.release?.versionName ?: "não informada") +
+                                ") é anterior à instalada."
                         AppUpdateStatus.UPDATE_AVAILABLE ->
                             "Nova versão disponível: " +
-                                (updateState.release?.versionName ?: "versão mais recente") +
-                                "."
+                                (updateState.release?.versionName ?: "versão mais recente") + "."
                         AppUpdateStatus.ERROR ->
-                            "Não foi possível verificar a atualização agora. Sua versão instalada não foi alterada."
+                            "Não foi possível consultar a versão oficial."
                     },
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -332,11 +428,6 @@ fun VersionInfoScreen(
                         ) {
                             Text("Baixar atualização")
                         }
-                        Text(
-                            text = "O download é aberto no GitHub. A instalação depende da confirmação do Android e nunca é feita silenciosamente.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
                     }
                     AppUpdateStatus.CHECKING -> {
                         Button(
@@ -367,30 +458,30 @@ fun VersionInfoScreen(
             }
         }
 
-        Text(
-            text = "A atualização do aplicativo é independente das atualizações jurídicas. As versões das bases e a última verificação ficam em Configurações > Base jurídica e atualizações.",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
 @Composable
 fun DeveloperInfoScreen(
     contentPadding: PaddingValues,
-    onOpenUpdates: () -> Unit,
 ) {
+    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
 
     SecondaryScreen(contentPadding = contentPadding) {
         InfoCard(
             symbol = "●",
             title = "Desenvolvimento",
-            body = "$DEVELOPER_NAME\n$DEVELOPER_EMAIL",
-            onClick = {
-                uriHandler.openUri("mailto:$DEVELOPER_EMAIL")
-            },
-            actionText = "Enviar e-mail",
+            body = "Projeto independente Enquadra+.\n$SUPPORT_EMAIL",
+            onClick = { openLegalUri(context, uriHandler, "mailto:$SUPPORT_EMAIL") },
+            actionText = "Enviar e-mail de suporte",
+        )
+        InfoCard(
+            symbol = "ⓘ",
+            title = "Identificação e contato",
+            body = "Informações institucionais e canais oficiais.",
+            onClick = { openLegalUri(context, uriHandler, RESPONSIBLE_URL) },
+            actionText = "Consultar responsável",
         )
         InfoCard(
             symbol = "</>",
@@ -400,13 +491,6 @@ fun DeveloperInfoScreen(
                 uriHandler.openUri(PROJECT_URL)
             },
             actionText = "Abrir repositório no GitHub",
-        )
-        InfoCard(
-            symbol = "⚙",
-            title = "Diagnóstico das bases",
-            body = "Versões instaladas, diferenças, rollback e outros detalhes técnicos ficam concentrados na área de atualizações.",
-            onClick = onOpenUpdates,
-            actionText = "Abrir detalhes das bases",
         )
     }
 }
