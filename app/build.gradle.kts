@@ -13,9 +13,9 @@ android {
         applicationId = "com.cybertran.enquadraplus"
         minSdk = 24
         targetSdk = 37
-        // Public release candidate v0.3.0-beta.1
-        versionCode = 17
-        versionName = "0.3.0-beta.1"
+        // Public release v0.3.0-beta.2
+        versionCode = 18
+        versionName = "0.3.0-beta.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
