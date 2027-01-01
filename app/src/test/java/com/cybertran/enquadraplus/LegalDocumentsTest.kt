@@ -30,5 +30,8 @@ class LegalDocumentsTest {
         val text = File(root, "TERMS.md").utf8()
         assertTrue(text.contains("Apache 2.0"))
         assertTrue(text.contains("EPIL-1.0"))
+        assertTrue(text.contains("EPIL-1.1"))
+        assertTrue(text.contains("prevalece o texto integral"))
+        assertTrue(text.contains("0.3.0-beta.2"))
     }
 }

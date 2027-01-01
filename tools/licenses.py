@@ -6,13 +6,17 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "app/src/main/assets/licenses"
-PIN = "cd63d04a77f62937d78f3b5bb557660bcdf992aea838a1d4a4467fdf5ec13ec0"
+PIN_10 = "cd63d04a77f62937d78f3b5bb557660bcdf992aea838a1d4a4467fdf5ec13ec0"
+PIN_11 = "9ba2ad0303c6652a713aef675e431ea64b68eee0ca872fdae4d33e86a08b1e2c"
 
 
 def expected():
     epil = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    if hashlib.sha256(epil.encode()).hexdigest() != PIN:
-        raise ValueError("O texto da EPIL-1.0 diverge da referência do projeto")
+    historic = (ROOT / "docs/licencas/EPIL-1.0.txt").read_text(encoding="utf-8")
+    if hashlib.sha256(historic.encode()).hexdigest() != PIN_10:
+        raise ValueError("O texto histórico da EPIL-1.0 diverge da referência")
+    if hashlib.sha256(epil.encode()).hexdigest() != PIN_11:
+        raise ValueError("O texto da EPIL-1.1 diverge da referência do projeto")
     sections = [(ROOT / "LICENSES/NOTICES.txt").read_text(encoding="utf-8").rstrip()]
     for file in sorted((ROOT / "LICENSES").glob("*.txt")):
         if file.name != "NOTICES.txt":
@@ -20,7 +24,7 @@ def expected():
             if not content.strip():
                 raise ValueError(f"Licença vazia: {file.name}")
             sections.append(file.name + "\n\n" + content.rstrip())
-    return {"EPIL-1.0.txt": epil, "THIRD_PARTY.txt": "\n\n".join(sections) + "\n"}
+    return {"EPIL-1.0.txt": historic, "EPIL-1.1.txt": epil, "THIRD_PARTY.txt": "\n\n".join(sections) + "\n"}
 
 
 def main():
