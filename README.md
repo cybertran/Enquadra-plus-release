@@ -1,10 +1,10 @@
 # Enquadra+
 
-Repositório público e open source do Enquadra+, aplicativo Android para consulta rápida de informações oficiais de trânsito e apoio à fiscalização.
+Repositório público do Enquadra+, aplicativo Android para consulta rápida de informações oficiais de trânsito e apoio à fiscalização.
 
 ## Estado
 
-O repositório está preparado para a versão **v0.3.0-beta.1** (`versionCode = 17`), mantendo histórico Git público limpo e o fluxo de segurança/release próprio deste repositório. O manifesto `app-update.json` só é atualizado após a publicação oficial e verificação do `Enquadra.apk` assinado.
+A versão oficial assinada publicada é a **v0.3.0-beta.2** (`versionCode = 18`). Esta branch preserva o código efetivamente publicado e o fluxo de segurança/release próprio deste repositório. O manifesto `app-update.json` só é atualizado após a publicação oficial e verificação do `Enquadra.apk` assinado.
 
 O projeto usa fontes públicas e oficiais, como CTB, MBFT, Resoluções CONTRAN, atos da Senatran e demais normas aplicáveis. O Enquadra+ é independente e não incorpora análises jurídicas, comentários, resumos de jurisprudência ou outros conteúdos autorais de produtos de terceiros.
 
@@ -48,4 +48,8 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações devem ser feitas por b
 
 ## Licença
 
-Código disponibilizado sob a [Apache License 2.0](LICENSE), salvo indicação específica em arquivos de terceiros.
+O código já publicado sob a [Apache License 2.0](LICENSE) permanece com suas permissões. O APK Beta 2 verificado contém a [EPIL-1.0](docs/licencas/EPIL-1.0.txt) para material expressamente abrangido, enquanto a revisão indicada pela tag pública da Beta 2 conserva a licença raiz Apache 2.0. A correspondência integral entre o código público e o APK precisa ser reconciliada; não se alteram tag, binário ou direitos concedidos.
+
+A [EPIL-1.1](docs/licencas/EPIL-1.1.txt), de 1º de janeiro de 2027, aplica-se apenas a novos materiais expressamente licenciados sob ela por seus titulares, não ao código anteriormente publicado. O mantenedor oferece os novos acréscimos próprios a esta documentação sob a EPIL-1.1, sem revogar as permissões preexistentes. O aplicativo é gratuito, independente, sem anúncios nem recursos pagos.
+
+Leia a [licença no site oficial](https://enquadramais.com.br/licenca.html), os [Termos de Uso](TERMS.md) e a [Política de Privacidade](PRIVACY.md).
