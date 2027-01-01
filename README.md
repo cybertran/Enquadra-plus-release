@@ -4,7 +4,7 @@ Repositório público do Enquadra+, aplicativo Android gratuito e com código-fo
 
 ## Estado
 
-O repositório está preparado para a candidata **v0.3.0-beta.2** (`versionCode = 18`); a Beta 1 permanece a versão oficial publicada até a assinatura e publicação da Beta 2, mantendo o histórico Git público e o fluxo de segurança/release próprio deste repositório. O manifesto `app-update.json` só é atualizado após a publicação oficial e verificação do `Enquadra.apk` assinado.
+A **v0.3.0-beta.2** (`versionCode = 18`) é a versão oficial publicada. Esta linha contém uma candidata e uma revisão documental para a próxima distribuição; não é o commit da tag pública do APK assinado. O manifesto `app-update.json` só é atualizado após a publicação oficial e verificação do `Enquadra.apk` assinado.
 
 O projeto usa fontes públicas e oficiais, como CTB, MBFT, Resoluções CONTRAN, atos da Senatran e demais normas aplicáveis. O Enquadra+ é independente e não incorpora análises jurídicas, comentários, resumos de jurisprudência ou outros conteúdos autorais de produtos de terceiros.
 
@@ -48,7 +48,7 @@ Consulte [CONTRIBUTING.md](CONTRIBUTING.md). Alterações devem ser feitas por b
 
 ## Desenvolvimento e licenciamento
 
-O Enquadra+ é gratuito em todas as funcionalidades, inclusive no trabalho remunerado. Sem anúncios, patrocínio vinculado, venda de dados, assinatura, recursos pagos ou cadastro obrigatório. O projeto adota o modelo de **código-fonte disponível** com colaboração sob a [EPIL-1.0](LICENSE). A licença proíbe monetizar o material abrangido e as derivações que dele dependam.
+O Enquadra+ é gratuito em todas as funcionalidades, inclusive no trabalho remunerado. Sem anúncios, patrocínio vinculado, venda de dados, assinatura, recursos pagos ou cadastro obrigatório. O projeto adota o modelo de **código-fonte disponível** com colaboração sob a [EPIL-1.1](LICENSE), para novos acréscimos expressamente abrangidos. A licença proíbe monetizar o material abrangido e as derivações que dele dependam.
 
 Consulte o [aviso de licenciamento](LICENSING.md) para distinguir as partes novas do histórico [Apache 2.0](LICENSES/Apache-2.0.txt). As permissões anteriores continuam válidas, inclusive para o código já publicado da Beta 1. Bibliotecas de terceiros mantêm suas próprias condições. Textos de atos oficiais não são exclusivos do projeto.
 
@@ -57,3 +57,5 @@ Consulte o [aviso de licenciamento](LICENSING.md) para distinguir as partes nova
 - [Política de Privacidade](PRIVACY.md) · [Termos de Uso](TERMS.md) · [Identificação institucional](https://enquadramais.com.br/responsavel).
 - Suporte: suporte@enquadramais.com.br.
 - Para preparar a compilação local, execute `python3 tools/ci/stage_legal_r6_for_android_lab.py` antes do Gradle. Esse comando reconstitui e confere os mesmos arquivos jurídicos do APK oficial Beta 1; não busca novos dados. Consulte [a proveniência](docs/BETA2_SOURCE_PROVENANCE.md).
+
+A [EPIL-1.1](LICENSE) aplica-se prospectivamente a material autorizado e identificado no [aviso de licenciamento](LICENSING.md). A [EPIL-1.0](docs/licencas/EPIL-1.0.txt) permanece disponível, assim como os direitos concedidos sob Apache 2.0. Consulte os [Termos](TERMS.md) e a [Política de Privacidade](PRIVACY.md).

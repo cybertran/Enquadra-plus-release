@@ -1,6 +1,6 @@
 Política de Privacidade do Enquadra+
 
-Última atualização: 24 de dezembro de 2026
+Última atualização: 1º de janeiro de 2027
 
 A identificação do controlador está disponível na página Identificação e contato (https://enquadramais.com.br/responsavel.html).
 
@@ -10,7 +10,7 @@ Você pode consultar o site e testar a busca sem criar uma conta. A demonstraç�
 
 1. Quem responde pelos dados
 
-O mantenedor independente do Enquadra+, identificado na página Identificação e contato, é o controlador dos dados que o projeto trata para administrar o site enquadramais.com.br e atender aos visitantes. Para assuntos de privacidade, escreva para privacidade@enquadramais.com.br.
+O mantenedor independente do Enquadra+, identificado na página Identificação e contato (https://enquadramais.com.br/responsavel.html), é o controlador dos dados que o projeto trata para administrar o site enquadramais.com.br e atender aos visitantes. O projeto é uma iniciativa independente de pequeno porte e mantém diretamente o canal privacidade@enquadramais.com.br para atender os titulares, nos termos da Resolução CD/ANPD nº 2/2022, observados os requisitos para a dispensa de indicação de encarregado.
 
 Esta política abrange o site, inclusive o endereço com “www”. O aplicativo Android tem política própria. A visita ao site e a leitura desta política não autorizam o uso dos seus dados para outras finalidades.
 
@@ -58,9 +58,9 @@ Você pode consultar as bases instaladas sem conexão e sem criar conta. O Enqua
 
 1. Responsável e alcance
 
-O mantenedor independente do Enquadra+, identificado na página Identificação e contato, é o controlador dos dados que o projeto trata para prestar suporte, analisar relatos técnicos e atender a pedidos de privacidade. O canal de privacidade é privacidade@enquadramais.com.br.
+O mantenedor independente do Enquadra+, identificado na página Identificação e contato (https://enquadramais.com.br/responsavel.html), é o controlador dos dados que o projeto trata para prestar suporte, analisar relatos técnicos e atender a pedidos de privacidade. O canal direto privacidade@enquadramais.com.br está disponível aos titulares, nos termos da Resolução CD/ANPD nº 2/2022, observados os requisitos para a dispensa de indicação de encarregado.
 
-Esta política descreve a Beta 1 (0.3.0-beta.1) e identifica os controles disponíveis apenas em versões que os exibam. A política do site se aplica quando você acessa enquadramais.com.br.
+Esta política descreve as versões Beta 1 (0.3.0-beta.1) e Beta 2 (0.3.0-beta.2), distinguindo os controles de privacidade disponíveis em cada versão. A política do site se aplica quando você acessa enquadramais.com.br.
 
 2. O que fica no aparelho
 
@@ -88,7 +88,7 @@ Enviar uma sugestão ou relatar um erro é opcional. O formulário externo usa o
 
 Na Beta 1, ao abrir o formulário pela tela “Sobre”, o aplicativo inclui no endereço enviado ao Google o UUID, a versão e o número da compilação. A transmissão ocorre antes de você enviar a resposta. O endereço pode ficar no histórico do navegador. Apagar o campo ou fechar a página não desfaz essa transmissão.
 
-Na versão com a opção “Incluir diagnóstico técnico (UUID aleatório da instalação e versão)”, ela começa desmarcada. Nessa modalidade, o formulário abre sem os dados de diagnóstico enquanto você não marcar a opção. Se marcar, o aplicativo envia ao Google, já na abertura, o UUID, a versão e o número da compilação.
+Na Beta 2 e nas versões que exibem a opção “Incluir diagnóstico técnico (UUID aleatório da instalação e versão)”, ela começa desmarcada. Nessa modalidade, o formulário abre sem os dados de diagnóstico enquanto você não marcar a opção. Se marcar, o aplicativo envia ao Google, já na abertura, o UUID, a versão e o número da compilação.
 
 6. Como falar com o projeto sem usar o formulário
 

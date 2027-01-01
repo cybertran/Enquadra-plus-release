@@ -25,7 +25,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 private enum class LicensePage(val heading: String, val asset: String) {
-    PROJECT("Licença do Enquadra+ (EPIL-1.0)", "licenses/EPIL-1.0.txt"),
+    PROJECT("Licença do Enquadra+ (EPIL-1.1)", "licenses/EPIL-1.1.txt"),
+    HISTORICAL("Licença anterior (EPIL-1.0)", "licenses/EPIL-1.0.txt"),
     THIRD_PARTY("Licenças de terceiros", "licenses/THIRD_PARTY.txt"),
 }
 

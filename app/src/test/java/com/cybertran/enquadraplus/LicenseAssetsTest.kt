@@ -18,8 +18,13 @@ class LicenseAssetsTest {
         val license = File(root, "LICENSE").utf8()
         val hash = MessageDigest.getInstance("SHA-256").digest(license.toByteArray())
             .joinToString("") { "%02x".format(it) }
-        assertEquals("cd63d04a77f62937d78f3b5bb557660bcdf992aea838a1d4a4467fdf5ec13ec0", hash)
-        assertEquals(license, File(assets, "EPIL-1.0.txt").utf8())
+        assertEquals("9ba2ad0303c6652a713aef675e431ea64b68eee0ca872fdae4d33e86a08b1e2c", hash)
+        assertEquals(license, File(assets, "EPIL-1.1.txt").utf8())
+        val historical = File(root, "docs/licencas/EPIL-1.0.txt").utf8()
+        val historicalHash = MessageDigest.getInstance("SHA-256").digest(historical.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        assertEquals("cd63d04a77f62937d78f3b5bb557660bcdf992aea838a1d4a4467fdf5ec13ec0", historicalHash)
+        assertEquals(historical, File(assets, "EPIL-1.0.txt").utf8())
     }
 
     @Test
